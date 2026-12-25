@@ -1,6 +1,6 @@
 :root {
   --bg: #070b14;
-  --card: rgba(15, 23, 42, 0.72);
+  --card: rgba(15, 23, 42, 0.82);
   --border: rgba(148, 163, 184, 0.22);
   --text: #f8fafc;
   --muted: #94a3b8;
@@ -15,71 +15,87 @@ body {
   color: var(--text);
   overflow: hidden;
 }
-.mb-6 { margin-bottom: 6px; }
 .mb-8 { margin-bottom: 8px; }
 .mt-0 { margin-top: 0; }
-.mt-8 { margin-top: 8px; }
+
+/* Rol modal */
+.modal-backdrop {
+  position: fixed; inset: 0; z-index: 100;
+  display: grid; place-items: center; padding: 16px;
+  background: rgba(2, 6, 23, 0.85); backdrop-filter: blur(12px);
+}
+.modal-card {
+  width: min(520px, 100%); padding: 24px; border-radius: 22px;
+  background: var(--card); border: 1px solid var(--border); text-align: center;
+}
+.modal-badge {
+  display: inline-block; padding: 5px 12px; border-radius: 999px;
+  background: rgba(59,130,246,0.2); color: #93c5fd; font-size: 12px; font-weight: 700;
+}
+.modal-card h2 { margin: 12px 0 6px; font-size: 22px; }
+.modal-card p { margin: 0 0 18px; color: var(--muted); font-size: 13px; }
+.role-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+.role-btn {
+  padding: 18px 14px; border-radius: 16px; border: 1px solid var(--border);
+  background: rgba(30, 41, 59, 0.75); color: var(--text); cursor: pointer;
+  display: flex; flex-direction: column; align-items: center; gap: 6px;
+}
+.role-btn:hover { border-color: #60a5fa; transform: translateY(-2px); }
+.role-ico { font-size: 28px; }
+.role-btn small { color: var(--muted); font-size: 11px; }
 
 .topbar {
-  position: fixed; top: 14px; left: 14px; right: 14px; z-index: 30;
-  display: flex; align-items: center; justify-content: space-between; gap: 10px;
-  pointer-events: none;
+  position: fixed; top: 12px; left: 12px; right: 12px; z-index: 30;
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  pointer-events: none; flex-wrap: wrap;
 }
 .brand {
-  pointer-events: auto;
-  display: flex; align-items: center; gap: 10px;
-  padding: 10px 14px; border-radius: 14px;
-  background: var(--card); backdrop-filter: blur(14px);
-  border: 1px solid var(--border); box-shadow: 0 12px 30px rgba(0,0,0,0.35);
+  pointer-events: auto; display: flex; align-items: center; gap: 10px;
+  padding: 9px 13px; border-radius: 14px;
+  background: var(--card); backdrop-filter: blur(14px); border: 1px solid var(--border);
 }
 .brand-badge {
-  width: 34px; height: 34px; border-radius: 10px;
-  display: grid; place-items: center; font-size: 18px;
+  width: 32px; height: 32px; border-radius: 10px; display: grid; place-items: center;
   background: linear-gradient(135deg, var(--accent), var(--accent2));
 }
-.brand-title { font-weight: 700; font-size: 14px; }
+.brand-title { font-weight: 700; font-size: 13px; }
 .brand-sub { font-size: 11px; color: var(--muted); }
 
-.top-actions { pointer-events: auto; display: flex; gap: 8px; }
+.top-actions { pointer-events: auto; display: flex; gap: 6px; flex-wrap: wrap; }
 .pill-btn {
-  padding: 10px 14px; border-radius: 12px; border: 1px solid var(--border);
-  background: var(--card); backdrop-filter: blur(14px); color: var(--text);
-  font-weight: 600; font-size: 12px; cursor: pointer; transition: 0.2s;
+  padding: 9px 12px; border-radius: 11px; border: 1px solid var(--border);
+  background: var(--card); color: var(--text); font-weight: 600; font-size: 12px; cursor: pointer;
 }
-.pill-btn:hover { transform: translateY(-1px); border-color: rgba(96,165,250,0.6); }
 .pill-btn.active { background: linear-gradient(135deg, var(--accent), #1d4ed8); border-color: transparent; }
 
 #panel {
-  position: fixed; top: 76px; left: 14px; z-index: 25;
-  width: 330px; max-height: calc(100vh - 135px); overflow-y: auto;
-  padding: 14px; border-radius: 18px;
-  background: var(--card); backdrop-filter: blur(16px);
-  border: 1px solid var(--border); box-shadow: 0 20px 45px rgba(0,0,0,0.45);
+  position: fixed; top: 72px; left: 12px; z-index: 25;
+  width: 325px; max-height: calc(100vh - 126px); overflow-y: auto;
+  padding: 13px; border-radius: 18px;
+  background: var(--card); backdrop-filter: blur(16px); border: 1px solid var(--border);
 }
 .sec-title {
-  font-size: 11px; text-transform: uppercase; letter-spacing: 0.8px;
+  font-size: 11px; text-transform: uppercase; letter-spacing: 0.7px;
   color: var(--muted); margin: 10px 0 6px; font-weight: 700;
 }
-.grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-.grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+.grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; }
+.grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 7px; }
 label { display: block; font-size: 11px; color: var(--muted); margin-bottom: 3px; }
 input, select {
-  width: 100%; padding: 8px 9px; border-radius: 10px;
-  border: 1px solid var(--border); background: rgba(2,6,23,0.65);
-  color: var(--text); font-size: 12px; outline: none;
+  width: 100%; padding: 7px 8px; border-radius: 10px;
+  border: 1px solid var(--border); background: rgba(2,6,23,0.7); color: var(--text); font-size: 12px;
 }
-input[type="color"] { padding: 2px; height: 34px; cursor: pointer; }
-
+input[type="color"] { padding: 2px; height: 32px; cursor: pointer; }
 .btn {
-  width: 100%; padding: 9px 10px; border-radius: 11px; border: 1px solid var(--border);
-  background: rgba(30,41,59,0.85); color: var(--text); font-weight: 600;
-  font-size: 12px; cursor: pointer;
+  width: 100%; padding: 8px 10px; border-radius: 10px; border: 1px solid var(--border);
+  background: #1e293b; color: var(--text); font-weight: 600; font-size: 12px; cursor: pointer;
 }
-.btn.success { background: linear-gradient(135deg, var(--accent2), #059669); border: none; }
+
+body.user-mode .master-only { display: none; }
 
 .smeta-box {
-  margin-top: 10px; padding: 12px; border-radius: 14px;
-  background: rgba(2,6,23,0.72); border: 1px solid rgba(59,130,246,0.28);
+  margin-top: 10px; padding: 11px; border-radius: 14px;
+  background: rgba(2,6,23,0.78); border: 1px solid rgba(59,130,246,0.3);
 }
 .stat-row {
   display: flex; justify-content: space-between; padding: 5px 0;
@@ -88,30 +104,27 @@ input[type="color"] { padding: 2px; height: 34px; cursor: pointer; }
 .stat-row:last-child { border-bottom: none; }
 .stat-val { font-weight: 700; color: #93c5fd; }
 .total-box {
-  margin-top: 8px; padding: 10px; border-radius: 12px;
-  background: linear-gradient(135deg, rgba(16,185,129,0.18), rgba(59,130,246,0.18));
-  border: 1px solid rgba(16,185,129,0.35);
+  margin-top: 8px; padding: 9px 10px; border-radius: 11px;
+  background: linear-gradient(135deg, rgba(16,185,129,0.2), rgba(59,130,246,0.2));
   display: flex; justify-content: space-between; align-items: center;
 }
-.total-price { font-size: 15px; font-weight: 800; color: #6ee7b7; }
+.total-price { font-size: 14px; font-weight: 800; color: #6ee7b7; }
 
 #hint {
-  position: fixed; bottom: 14px; left: 50%; transform: translateX(-50%); z-index: 20;
-  padding: 8px 16px; border-radius: 999px; font-size: 12px;
-  background: var(--card); backdrop-filter: blur(12px); border: 1px solid var(--border);
-  white-space: nowrap;
+  position: fixed; bottom: 12px; left: 50%; transform: translateX(-50%); z-index: 20;
+  padding: 7px 14px; border-radius: 999px; font-size: 12px;
+  background: var(--card); border: 1px solid var(--border); white-space: nowrap;
 }
 #joyWrap {
-  position: fixed; bottom: 64px; left: 22px; z-index: 28;
-  width: 116px; height: 116px; border-radius: 50%;
-  background: rgba(15,23,42,0.55); border: 1px solid rgba(148,163,184,0.4);
-  display: none;
+  position: fixed; bottom: 62px; right: 20px; z-index: 28;
+  width: 110px; height: 110px; border-radius: 50%;
+  background: rgba(15,23,42,0.7); border: 1px solid rgba(148,163,184,0.4); display: none;
 }
 #joyKnob {
-  position: absolute; width: 46px; height: 46px; border-radius: 50%;
-  background: linear-gradient(135deg, #60a5fa, #2563eb); top: 35px; left: 35px;
+  position: absolute; width: 42px; height: 42px; border-radius: 50%;
+  background: linear-gradient(135deg, #60a5fa, #2563eb); top: 34px; left: 34px;
 }
 @media (max-width: 720px) {
-  #panel { width: calc(100vw - 28px); max-height: 46vh; top: auto; bottom: 62px; left: 14px; }
-  .brand-sub { display: none; }
+  #panel { width: calc(100vw - 24px); max-height: 42vh; top: auto; bottom: 58px; left: 12px; }
+  .role-grid { grid-template-columns: 1fr; }
 }
