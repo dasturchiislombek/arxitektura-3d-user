@@ -4,16 +4,16 @@ const PRICES = { brick: 1800, cement: 55000, sand: 140000 };
 const el = id => document.getElementById(id);
 
 const STAGE_NAMES = {
-  1: '1/5 — 2D CAD Chizma 📐',
-  2: '2/5 — Karkas va Ustunlar 🏛️',
-  3: '3/5 — Plitalar va Zina 🧱',
-  4: '4/5 — Devor va Oynalar 🏠',
-  5: '5/5 — Tekstura va Render ✨'
+  1: '1/5 — 2D CAD Chizma',
+  2: '2/5 — Karkas va Ustunlar',
+  3: '3/5 — Plitalar va Zina',
+  4: '4/5 — Devor, Eshik va Balkonlar',
+  5: '5/5 — Tekstura va Render'
 };
 
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x0b1220);
-scene.fog = new THREE.FogExp2(0x0b1220, 0.007);
+scene.fog = new THREE.FogExp2(0x0b1220, 0.006);
 
 const camera = new THREE.PerspectiveCamera(58, innerWidth / innerHeight, 0.1, 400);
 const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
@@ -41,13 +41,12 @@ function makeWallTexture(baseHex) {
   const ctx = c.getContext('2d');
   ctx.fillStyle = baseHex;
   ctx.fillRect(0, 0, 256, 256);
-  ctx.strokeStyle = 'rgba(0,0,0,0.12)';
-  ctx.lineWidth = 2;
-  for (let y = 0; y < 256; y += 32) {
+  ctx.strokeStyle = 'rgba(0,0,0,0.16)';
+  ctx.lineWidth = 3;
+  for (let y = 0; y < 256; y += 64) {
     ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(256, y); ctx.stroke();
-    const offset = (y / 32) % 2 === 0 ? 0 : 32;
-    for (let x = offset; x < 256; x += 64) {
-      ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x, y + 32); ctx.stroke();
+    for (let x = 0; x < 256; x += 64) {
+      ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x, y + 64); ctx.stroke();
     }
   }
   const tex = new THREE.CanvasTexture(c);
@@ -94,7 +93,7 @@ let isEvening = true;
 let currentStage = 5;
 let animTimer = null;
 let mode = 'orbit';
-let orbitYaw = 0.35, orbitPitch = 0.42, orbitDist = 38;
+let orbitYaw = 0.35, orbitPitch = 0.35, orbitDist = 38;
 let walkPos = new THREE.Vector3(0, 1.65, 6);
 let walkYaw = 0, walkPitch = 0;
 
@@ -102,15 +101,15 @@ function applyLighting() {
   if (isEvening) {
     scene.background = new THREE.Color(0x0b1220);
     scene.fog.color.setHex(0x0b1220);
-    hemi.intensity = 0.85;
-    sun.intensity = 0.95;
-    el('btnTime').textContent = '☀️ Kunduzgi';
+    hemi.intensity = 0.78;
+    sun.intensity = 0.75;
+    el('btnTime').textContent = 'Kunduzgi';
   } else {
     scene.background = new THREE.Color(0x93c5fd);
     scene.fog.color.setHex(0x93c5fd);
     hemi.intensity = 1.5;
     sun.intensity = 2.0;
-    el('btnTime').textContent = '🌙 Kechki';
+    el('btnTime').textContent = 'Kechki';
   }
 }
 applyLighting();
@@ -132,6 +131,54 @@ function addStairs(parent, x, y0, z, H, mat) {
     s.position.set(x, y0 + (i + 0.5) * stepH, z - i * 0.32);
     parent.add(s);
   }
+}
+
+function addEntranceDoor(parent, x, y0, zFront, H, trimMat) {
+  const doorH = Math.min(2.4, H * 0.72);
+  const doorW = 1.65;
+
+  const frame = new THREE.Mesh(new THREE.BoxGeometry(doorW + 0.35, doorH + 0.25, 0.26), trimMat);
+  frame.position.set(x, y0 + doorH / 2 + 0.1, zFront + 0.08);
+
+  const leaf = new THREE.Mesh(
+    new THREE.BoxGeometry(doorW, doorH, 0.18),
+    new THREE.MeshStandardMaterial({ color: 0x5c3a21, roughness: 0.65 })
+  );
+  leaf.position.set(x, y0 + doorH / 2, zFront + 0.12);
+
+  const handle = new THREE.Mesh(
+    new THREE.BoxGeometry(0.08, 0.38, 0.12),
+    new THREE.MeshStandardMaterial({ color: 0xfacc15, metalness: 0.7, roughness: 0.25 })
+  );
+  handle.position.set(x + 0.52, y0 + doorH * 0.45, zFront + 0.24);
+
+  const canopy = new THREE.Mesh(new THREE.BoxGeometry(doorW + 1.2, 0.14, 1.15), trimMat);
+  canopy.position.set(x, y0 + doorH + 0.35, zFront + 0.55);
+
+  parent.add(frame, leaf, handle, canopy);
+}
+
+function addBalcony(parent, x, y0, zFront, colorHex, trimMat) {
+  const base = new THREE.Mesh(new THREE.BoxGeometry(2.8, 0.18, 1.15), trimMat);
+  base.position.set(x, y0 + 0.12, zFront + 0.58);
+
+  const railMat = new THREE.MeshStandardMaterial({ color: colorHex, roughness: 0.75 });
+  const frontRail = new THREE.Mesh(new THREE.BoxGeometry(2.8, 1.0, 0.1), railMat);
+  frontRail.position.set(x, y0 + 0.68, zFront + 1.12);
+
+  const leftRail = new THREE.Mesh(new THREE.BoxGeometry(0.1, 1.0, 1.15), railMat);
+  leftRail.position.set(x - 1.35, y0 + 0.68, zFront + 0.58);
+
+  const rightRail = new THREE.Mesh(new THREE.BoxGeometry(0.1, 1.0, 1.15), railMat);
+  rightRail.position.set(x + 1.35, y0 + 0.68, zFront + 0.58);
+
+  const ac = new THREE.Mesh(
+    new THREE.BoxGeometry(0.65, 0.42, 0.28),
+    new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.4 })
+  );
+  ac.position.set(x + 1.65, y0 + 1.5, zFront + 0.18);
+
+  parent.add(base, frontRail, leftRail, rightRail, ac);
 }
 
 function buildScene() {
@@ -157,13 +204,11 @@ function buildScene() {
     const colMat = new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.5 });
     const trimMat = new THREE.MeshStandardMaterial({ color: el('trimColor').value, roughness: 0.4 });
     const roofMat = new THREE.MeshStandardMaterial({ color: el('roofColor').value, roughness: 0.5 });
-    const glassMat = new THREE.MeshStandardMaterial({
-      color: isEvening && currentStage >= 5 ? 0xfbbf24 : 0x1e293b,
-      emissive: isEvening && currentStage >= 5 ? 0xd97706 : 0x000000,
-      emissiveIntensity: isEvening && currentStage >= 5 ? 0.75 : 0
-    });
     const wallT = thickG === 0.5 ? 0.15 : thickG === 1 ? 0.25 : 0.38;
     const z0 = -yardD / 2;
+    const zFront = z0 + W / 2;
+
+    const balconyPalette = [0x94a3b8, 0x84cc16, 0xd97706, 0xcbd5e1, 0x64748b];
 
     const bp = new THREE.Mesh(
       new THREE.PlaneGeometry(L + 1.5, W + 1.5),
@@ -177,7 +222,7 @@ function buildScene() {
       const y0 = f * H;
 
       [-L / 2, 0, L / 2].forEach(cx => {
-        [z0 - W / 2, z0 + W / 2].forEach(cz => {
+        [z0 - W / 2, zFront].forEach(cz => {
           const col = new THREE.Mesh(new THREE.BoxGeometry(0.45, H, 0.45), colMat);
           col.position.set(cx, y0 + H / 2, cz);
           gColumns.add(col);
@@ -195,34 +240,62 @@ function buildScene() {
       leftW.position.set(-L / 2, y0 + H / 2, z0);
       const rightW = new THREE.Mesh(new THREE.BoxGeometry(wallT, H, W), wallMat);
       rightW.position.set(L / 2, y0 + H / 2, z0);
-      const doorGap = 2.6;
-      const seg = (L - doorGap) / 2;
-      const fL = new THREE.Mesh(new THREE.BoxGeometry(seg, H, wallT), wallMat);
-      fL.position.set(-(doorGap / 2 + seg / 2), y0 + H / 2, z0 + W / 2);
-      const fR = new THREE.Mesh(new THREE.BoxGeometry(seg, H, wallT), wallMat);
-      fR.position.set(doorGap / 2 + seg / 2, y0 + H / 2, z0 + W / 2);
-      gWalls.add(backW, leftW, rightW, fL, fR);
+      const frontW = new THREE.Mesh(new THREE.BoxGeometry(L, H, wallT), wallMat);
+      frontW.position.set(0, y0 + H / 2, zFront);
+      gWalls.add(backW, leftW, rightW, frontW);
 
-      [-L * 0.28, L * 0.28].forEach(wx => {
-        const frame = new THREE.Mesh(new THREE.BoxGeometry(3.2, 2.2, 0.2), trimMat);
-        frame.position.set(wx, y0 + 1.9, z0 + W / 2 + 0.1);
-        const pane = new THREE.Mesh(new THREE.BoxGeometry(2.9, 1.9, 0.22), glassMat);
-        pane.position.set(wx, y0 + 1.9, z0 + W / 2 + 0.11);
+      if (f === 0) {
+        addEntranceDoor(gWalls, 0, y0, zFront, H, trimMat);
+      }
+
+      const cols = Math.max(3, Math.floor(L / 4.2));
+      for (let i = 0; i < cols; i++) {
+        const wx = -L / 2 + 2.1 + i * ((L - 4.2) / Math.max(1, cols - 1));
+        if (f === 0 && Math.abs(wx) < 2.1) continue;
+
+        const lightOn = isEvening && currentStage >= 5 && ((f * 7 + i * 13) % 3 !== 0);
+        const glassMat = new THREE.MeshStandardMaterial({
+          color: lightOn ? 0xfbbf24 : 0x1e293b,
+          emissive: lightOn ? 0xd97706 : 0x000000,
+          emissiveIntensity: lightOn ? 0.85 : 0
+        });
+        const frame = new THREE.Mesh(new THREE.BoxGeometry(2.1, 1.75, 0.2), trimMat);
+        frame.position.set(wx, y0 + H * 0.54, zFront + 0.08);
+        const pane = new THREE.Mesh(new THREE.BoxGeometry(1.85, 1.5, 0.22), glassMat);
+        pane.position.set(wx, y0 + H * 0.54, zFront + 0.09);
         gWalls.add(frame, pane);
-      });
+
+        if (f >= 1 && (i % 2 === 0)) {
+          const bColor = balconyPalette[(f + i) % balconyPalette.length];
+          addBalcony(gWalls, wx, y0, zFront, bColor, trimMat);
+        }
+      }
     }
 
     const topY = floors * H;
-    const roof = new THREE.Mesh(new THREE.ConeGeometry(Math.max(L, W) * 0.72, 3.2, 4), roofMat);
-    roof.rotation.y = Math.PI / 4;
-    roof.position.set(0, topY + 1.6, z0);
-    gDetails.add(roof);
+    if (el('bType').value === 'dom' || floors >= 3) {
+      const flatRoof = new THREE.Mesh(new THREE.BoxGeometry(L + 0.5, 0.45, W + 0.5), roofMat);
+      flatRoof.position.set(0, topY + 0.22, z0);
+      gDetails.add(flatRoof);
+
+      const fence = new THREE.Mesh(
+        new THREE.BoxGeometry(L + 0.4, 0.7, 0.08),
+        new THREE.MeshStandardMaterial({ color: 0x475569, wireframe: true })
+      );
+      fence.position.set(0, topY + 0.75, zFront + 0.2);
+      gDetails.add(fence);
+    } else {
+      const roof = new THREE.Mesh(new THREE.ConeGeometry(Math.max(L, W) * 0.72, 3.2, 4), roofMat);
+      roof.rotation.y = Math.PI / 4;
+      roof.position.set(0, topY + 1.6, z0);
+      gDetails.add(roof);
+    }
 
     [-L / 2 - 3.5, L / 2 + 3.5].forEach(tx => {
       const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.25, 0.35, 2.2), new THREE.MeshStandardMaterial({ color: 0x5c3a21 }));
-      trunk.position.set(tx, 1.1, z0 + 2);
+      trunk.position.set(tx, 1.1, zFront + 1.5);
       const crown = new THREE.Mesh(new THREE.ConeGeometry(1.8, 4.2, 8), new THREE.MeshStandardMaterial({ color: 0x166534 }));
-      crown.position.set(tx, 3.8, z0 + 2);
+      crown.position.set(tx, 3.8, zFront + 1.5);
       gDetails.add(trunk, crown);
     });
 
