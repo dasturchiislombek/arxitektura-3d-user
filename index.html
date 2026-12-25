@@ -1,0 +1,469 @@
+<!doctype html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Islombek 3D Arxitektura & Smeta</title>
+  <style>
+    :root {
+      --bg: #070b14;
+      --card: rgba(15, 23, 42, 0.72);
+      --border: rgba(148, 163, 184, 0.22);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #3b82f6;
+      --accent2: #10b981;
+    }
+    * { box-sizing: border-box; touch-action: none; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", system-ui, Arial, sans-serif;
+      background: radial-gradient(circle at top right, #172554, var(--bg) 55%);
+      color: var(--text);
+      overflow: hidden;
+    }
+
+    /* Top Bar ✨ */
+    .topbar {
+      position: fixed; top: 14px; left: 14px; right: 14px; z-index: 30;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      pointer-events: none;
+    }
+    .brand {
+      pointer-events: auto;
+      display: flex; align-items: center; gap: 10px;
+      padding: 10px 14px; border-radius: 14px;
+      background: var(--card); backdrop-filter: blur(14px);
+      border: 1px solid var(--border); box-shadow: 0 12px 30px rgba(0,0,0,0.35);
+    }
+    .brand-badge {
+      width: 34px; height: 34px; border-radius: 10px;
+      display: grid; place-items: center; font-size: 18px;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+    }
+    .brand-title { font-weight: 700; font-size: 14px; letter-spacing: 0.2px; }
+    .brand-sub { font-size: 11px; color: var(--muted); }
+
+    .top-actions { pointer-events: auto; display: flex; gap: 8px; }
+    .pill-btn {
+      padding: 10px 14px; border-radius: 12px; border: 1px solid var(--border);
+      background: var(--card); backdrop-filter: blur(14px); color: var(--text);
+      font-weight: 600; font-size: 12px; cursor: pointer; transition: 0.2s;
+    }
+    .pill-btn:hover { transform: translateY(-1px); border-color: rgba(96,165,250,0.6); }
+    .pill-btn.active { background: linear-gradient(135deg, var(--accent), #1d4ed8); border-color: transparent; }
+
+    /* Sidebar Panel 🎛️ */
+    #panel {
+      position: fixed; top: 76px; left: 14px; z-index: 25;
+      width: 330px; max-height: calc(100vh - 135px); overflow-y: auto;
+      padding: 14px; border-radius: 18px;
+      background: var(--card); backdrop-filter: blur(16px);
+      border: 1px solid var(--border); box-shadow: 0 20px 45px rgba(0,0,0,0.45);
+    }
+    #panel::-webkit-scrollbar { width: 6px; }
+    #panel::-webkit-scrollbar-thumb { background: rgba(148,163,184,0.3); border-radius: 99px; }
+
+    .sec-title {
+      font-size: 11px; text-transform: uppercase; letter-spacing: 0.8px;
+      color: var(--muted); margin: 10px 0 6px; font-weight: 700;
+    }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    label { display: block; font-size: 11px; color: var(--muted); margin-bottom: 3px; }
+    input, select {
+      width: 100%; padding: 8px 9px; border-radius: 10px;
+      border: 1px solid var(--border); background: rgba(2,6,23,0.65);
+      color: var(--text); font-size: 12px; outline: none;
+    }
+    input[type="color"] { padding: 2px; height: 34px; cursor: pointer; }
+
+    .btn {
+      width: 100%; padding: 9px 10px; border-radius: 11px; border: 1px solid var(--border);
+      background: rgba(30,41,59,0.85); color: var(--text); font-weight: 600;
+      font-size: 12px; cursor: pointer; transition: 0.2s;
+    }
+    .btn:hover { filter: brightness(1.12); }
+    .btn.primary { background: linear-gradient(135deg, var(--accent), #1d4ed8); border: none; }
+    .btn.success { background: linear-gradient(135deg, var(--accent2), #059669); border: none; }
+
+    /* Smeta Cards 💰 */
+    .smeta-box {
+      margin-top: 10px; padding: 12px; border-radius: 14px;
+      background: rgba(2,6,23,0.72); border: 1px solid rgba(59,130,246,0.28);
+    }
+    .stat-row {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 5px 0; border-bottom: 1px dashed rgba(148,163,184,0.16); font-size: 12px;
+    }
+    .stat-row:last-child { border-bottom: none; }
+    .stat-val { font-weight: 700; color: #93c5fd; }
+    .total-box {
+      margin-top: 8px; padding: 10px; border-radius: 12px;
+      background: linear-gradient(135deg, rgba(16,185,129,0.18), rgba(59,130,246,0.18));
+      border: 1px solid rgba(16,185,129,0.35);
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .total-price { font-size: 15px; font-weight: 800; color: #6ee7b7; }
+
+    /* Bottom Hint & Joystick 📱 */
+    #hint {
+      position: fixed; bottom: 14px; left: 50%; transform: translateX(-50%); z-index: 20;
+      padding: 8px 16px; border-radius: 999px; font-size: 12px;
+      background: var(--card); backdrop-filter: blur(12px); border: 1px solid var(--border);
+      white-space: nowrap;
+    }
+    #joyWrap {
+      position: fixed; bottom: 64px; left: 22px; z-index: 28;
+      width: 116px; height: 116px; border-radius: 50%;
+      background: rgba(15,23,42,0.55); border: 1px solid rgba(148,163,184,0.4);
+      display: none; backdrop-filter: blur(8px);
+    }
+    #joyKnob {
+      position: absolute; width: 46px; height: 46px; border-radius: 50%;
+      background: linear-gradient(135deg, #60a5fa, #2563eb);
+      top: 35px; left: 35px; box-shadow: 0 6px 18px rgba(37,99,235,0.5);
+    }
+
+    @media (max-width: 720px) {
+      #panel { width: calc(100vw - 28px); max-height: 46vh; top: auto; bottom: 62px; left: 14px; }
+      .brand-sub { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <div class="brand">
+      <div class="brand-badge">🏛️</div>
+      <div>
+        <div class="brand-title">ARXITEKTURA 3D PRO</div>
+        <div class="brand-sub" id="dbStatus">Supabase: Standart narxlar</div>
+      </div>
+    </div>
+    <div class="top-actions">
+      <button class="pill-btn active" id="btnOrbit">🛰️ Tashqarida</button>
+      <button class="pill-btn" id="btnWalk">🚶 Ichkarida</button>
+      <button class="pill-btn" id="togglePanel">⚙️ Panel</button>
+    </div>
+  </div>
+
+  <div id="panel">
+    <div class="sec-title">🏗️ Bino turi & O‘lchamlar</div>
+    <div class="grid-2" style="margin-bottom:8px;">
+      <div>
+        <label>Bino turi</label>
+        <select id="bType">
+          <option value="house" selected>🏡 Hovli uy</option>
+          <option value="dom">🏢 Dom (Ko‘p qavatli)</option>
+        </select>
+      </div>
+      <div>
+        <label>Qavatlar soni</label>
+        <input id="floors" type="number" value="1" min="1" max="12" step="1">
+      </div>
+    </div>
+    <div class="grid-3">
+      <div><label>Uzunlik (m)</label><input id="len" type="number" value="16" min="6" max="45" step="0.5"></div>
+      <div><label>Eni (m)</label><input id="wid" type="number" value="8" min="5" max="30" step="0.5"></div>
+      <div><label>Balandlik (m)</label><input id="hei" type="number" value="3.4" min="2.6" max="5" step="0.1"></div>
+    </div>
+
+    <div class="sec-title">🎨 Ranglar & Materiallar</div>
+    <div class="grid-3">
+      <div>
+        <label>Devor</label>
+        <select id="thick">
+          <option value="0.5">0.5 g‘isht</option>
+          <option value="1">1 g‘isht</option>
+          <option value="1.5" selected>1.5 g‘isht</option>
+        </select>
+      </div>
+      <div><label>Fasad rangi</label><input id="wallColor" type="color" value="#e7dcc8"></div>
+      <div><label>Tom rangi</label><input id="roofColor" type="color" value="#334155"></div>
+    </div>
+    <div class="grid-2" style="margin-top:8px;">
+      <div><label>🛋️ Divan rangi</label><input id="sofaColor" type="color" value="#2563eb"></div>
+      <div><label>🪵 Pol rangi</label><input id="floorColor" type="color" value="#cbd5e1"></div>
+    </div>
+
+    <div class="sec-title">🚪 Xonalarga sakrash</div>
+    <div class="grid-3">
+      <button class="btn" id="tpHall">🛋️ Zal</button>
+      <button class="btn" id="tpKitchen">🍳 Oshxona</button>
+      <button class="btn" id="tpBed">🛏️ Xona</button>
+    </div>
+
+    <div class="sec-title">🗄️ Supabase Narxlar (ixtiyoriy)</div>
+    <div class="grid-2" style="margin-bottom:6px;">
+      <input id="sbUrl" placeholder="Supabase URL" />
+      <input id="sbKey" placeholder="Anon Key" />
+    </div>
+    <button class="btn success" id="btnSync">🔄 Narxlarni yangilash</button>
+
+    <div class="smeta-box">
+      <div class="sec-title" style="margin-top:0;">📊 Smeta Hisob-kitobi (5% zaxira)</div>
+      <div class="stat-row"><span>Devor yuzasi</span><span class="stat-val" id="stArea">0 m²</span></div>
+      <div class="stat-row"><span>🧱 G‘isht</span><span class="stat-val" id="stBrick">0 dona</span></div>
+      <div class="stat-row"><span>🪨 Sement (50kg)</span><span class="stat-val" id="stCement">0 qop</span></div>
+      <div class="stat-row"><span>🏖️ Qum</span><span class="stat-val" id="stSand">0 m³</span></div>
+      <div class="total-box">
+        <span>💵 Taxminiy jami</span>
+        <span class="total-price" id="stTotal">0 so‘m</span>
+      </div>
+    </div>
+  </div>
+
+  <div id="joyWrap"><div id="joyKnob"></div></div>
+  <div id="hint">🖱️ Tashqarida: surib aylantir | 🚶 Ichkarida: WASD / Joystick + surib qara</div>
+
+  <script type="module">
+    import * as THREE from 'https://unpkg.com/three@0.160.0/build/three.module.js';
+
+    let prices = { brick: 1800, cement: 55000, sand: 140000 };
+
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x070b14);
+    scene.fog = new THREE.FogExp2(0x070b14, 0.012);
+
+    const camera = new THREE.PerspectiveCamera(65, innerWidth / innerHeight, 0.1, 260);
+    const renderer = new THREE.WebGLRenderer({ antialias: true });
+    renderer.setSize(innerWidth, innerHeight);
+    renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+    renderer.shadowMap.enabled = true;
+    document.body.appendChild(renderer.domElement);
+
+    scene.add(new THREE.HemisphereLight(0xe2e8f0, 0x1e293b, 1.15));
+    const sun = new THREE.DirectionalLight(0xffffff, 1.45);
+    sun.position.set(18, 32, 16);
+    sun.castShadow = true;
+    scene.add(sun);
+
+    const ground = new THREE.Mesh(
+      new THREE.PlaneGeometry(180, 180),
+      new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.9 })
+    );
+    ground.rotation.x = -Math.PI / 2;
+    ground.receiveShadow = true;
+    scene.add(ground);
+
+    const grid = new THREE.GridHelper(120, 60, 0x334155, 0x1e293b);
+    grid.position.y = 0.02;
+    scene.add(grid);
+
+    const building = new THREE.Group();
+    scene.add(building);
+
+    let mode = 'orbit';
+    let orbitYaw = 0.75, orbitPitch = 0.42, orbitDist = 28;
+    let walkPos = new THREE.Vector3(0, 1.65, 3);
+    let walkYaw = 0, walkPitch = 0;
+
+    const el = id => document.getElementById(id);
+
+    function calcAndRender() {
+      building.clear();
+      const type = el('bType').value;
+      const floors = Math.max(1, Math.min(12, parseInt(el('floors').value) || 1));
+      const L = Math.max(6, parseFloat(el('len').value) || 16);
+      const W = Math.max(5, parseFloat(el('wid').value) || 8);
+      const H = Math.max(2.6, parseFloat(el('hei').value) || 3.4);
+      const thickG = parseFloat(el('thick').value) || 1.5;
+
+      const wallMat = new THREE.MeshStandardMaterial({ color: el('wallColor').value, roughness: 0.75 });
+      const roofMat = new THREE.MeshStandardMaterial({ color: el('roofColor').value, transparent: true, opacity: 0.42, roughness: 0.5 });
+      const floorMat = new THREE.MeshStandardMaterial({ color: el('floorColor').value, roughness: 0.6 });
+      const sofaMat = new THREE.MeshStandardMaterial({ color: el('sofaColor').value, roughness: 0.8 });
+
+      const wallT = thickG === 0.5 ? 0.15 : thickG === 1 ? 0.25 : 0.38;
+
+      for (let f = 0; f < floors; f++) {
+        const yBase = f * H;
+
+        // Plita / Pol
+        const slab = new THREE.Mesh(new THREE.BoxGeometry(L, 0.22, W), floorMat);
+        slab.position.set(0, yBase + 0.11, 0);
+        slab.castShadow = true; slab.receiveShadow = true;
+        building.add(slab);
+
+        // Orqa, chap, o'ng devor
+        const backW = new THREE.Mesh(new THREE.BoxGeometry(L, H, wallT), wallMat);
+        backW.position.set(0, yBase + H / 2, -W / 2);
+        backW.castShadow = true; building.add(backW);
+
+        const leftW = new THREE.Mesh(new THREE.BoxGeometry(wallT, H, W), wallMat);
+        leftW.position.set(-L / 2, yBase + H / 2, 0);
+        leftW.castShadow = true; building.add(leftW);
+
+        const rightW = new THREE.Mesh(new THREE.BoxGeometry(wallT, H, W), wallMat);
+        rightW.position.set(L / 2, yBase + H / 2, 0);
+        rightW.castShadow = true; building.add(rightW);
+
+        // Old devor (eshik tirqishi bilan)
+        const doorGap = 1.5;
+        const seg = (L - doorGap) / 2;
+        const fL = new THREE.Mesh(new THREE.BoxGeometry(seg, H, wallT), wallMat);
+        fL.position.set(-(doorGap / 2 + seg / 2), yBase + H / 2, W / 2);
+        const fR = new THREE.Mesh(new THREE.BoxGeometry(seg, H, wallT), wallMat);
+        fR.position.set(doorGap / 2 + seg / 2, yBase + H / 2, W / 2);
+        building.add(fL, fR);
+
+        // Ichki bo'limlar
+        const d1 = new THREE.Mesh(new THREE.BoxGeometry(wallT, H, W * 0.62), wallMat);
+        d1.position.set(-L * 0.18, yBase + H / 2, -W * 0.18);
+        const d2 = new THREE.Mesh(new THREE.BoxGeometry(wallT, H, W * 0.62), wallMat);
+        d2.position.set(L * 0.18, yBase + H / 2, W * 0.18);
+        building.add(d1, d2);
+
+        // Divan + stol
+        const sofa = new THREE.Mesh(new THREE.BoxGeometry(2.5, 0.85, 1.0), sofaMat);
+        sofa.position.set(-L * 0.34, yBase + 0.65, W * 0.22);
+        const table = new THREE.Mesh(new THREE.BoxGeometry(1.3, 0.45, 0.75), new THREE.MeshStandardMaterial({ color: 0x78350f }));
+        table.position.set(-L * 0.34, yBase + 0.45, 0);
+        building.add(sofa, table);
+      }
+
+      const topY = floors * H;
+      if (type === 'house' && floors === 1) {
+        const roof = new THREE.Mesh(new THREE.ConeGeometry(Math.max(L, W) * 0.73, 2.8, 4), roofMat);
+        roof.rotation.y = Math.PI / 4;
+        roof.position.set(0, topY + 1.4, 0);
+        building.add(roof);
+      } else {
+        const cap = new THREE.Mesh(new THREE.BoxGeometry(L + 0.4, 0.35, W + 0.4), roofMat);
+        cap.position.set(0, topY + 0.18, 0);
+        building.add(cap);
+      }
+
+      // Smeta (100% formula asosida)
+      const perim = 2 * (L + W);
+      const area = perim * H * floors;
+      const coeff = thickG === 0.5 ? 51 : thickG === 1 ? 102 : 153;
+      const bricks = Math.ceil(area * coeff * 1.05);
+      const mortarM3 = area * wallT * 0.24;
+      const cementBags = Math.ceil((mortarM3 * 320) / 50);
+      const sandM3 = Number((mortarM3 * 1.1).toFixed(2));
+      const totalSum = bricks * prices.brick + cementBags * prices.cement + Math.round(sandM3 * prices.sand);
+
+      el('stArea').textContent = `${area.toFixed(1)} m²`;
+      el('stBrick').textContent = `${bricks.toLocaleString()} dona`;
+      el('stCement').textContent = `${cementBags} qop`;
+      el('stSand').textContent = `${sandM3} m³`;
+      el('stTotal').textContent = `${totalSum.toLocaleString()} so‘m`;
+    }
+
+    calcAndRender();
+    ['bType','floors','len','wid','hei','thick','wallColor','roofColor','sofaColor','floorColor'].forEach(id => {
+      el(id).addEventListener('input', calcAndRender);
+    });
+
+    // Supabase narxlarini o'qish (ixtiyoriy)
+    el('btnSync').onclick = async () => {
+      const url = el('sbUrl').value.trim().replace(/\/+$/, '');
+      const key = el('sbKey').value.trim();
+      if (!url || !key) return alert('Supabase URL va Anon Key kiriting!');
+      try {
+        const res = await fetch(`${url}/rest/v1/materials?select=code,price`, {
+          headers: { apikey: key, Authorization: `Bearer ${key}` }
+        });
+        const rows = await res.json();
+        rows.forEach(r => { if (prices[r.code] !== undefined) prices[r.code] = Number(r.price); });
+        el('dbStatus').textContent = 'Supabase: Ulangan ✅';
+        calcAndRender();
+      } catch {
+        alert('Ulanib bo‘lmadi — URL/Key yoki RLS sozlamasini tekshiring.');
+      }
+    };
+
+    // Rejimlar va teleport
+    const joyWrap = el('joyWrap');
+    function setMode(m) {
+      mode = m;
+      el('btnOrbit').classList.toggle('active', m === 'orbit');
+      el('btnWalk').classList.toggle('active', m === 'walk');
+      joyWrap.style.display = m === 'walk' ? 'block' : 'none';
+    }
+    el('btnOrbit').onclick = () => setMode('orbit');
+    el('btnWalk').onclick = () => { walkPos.set(0, 1.65, 3); walkYaw = 0; walkPitch = 0; setMode('walk'); };
+    el('tpHall').onclick = () => { walkPos.set(-(parseFloat(el('len').value)||16)*0.34, 1.65, 1.1); setMode('walk'); };
+    el('tpKitchen').onclick = () => { walkPos.set((parseFloat(el('len').value)||16)*0.32, 1.65, -0.4); setMode('walk'); };
+    el('tpBed').onclick = () => { walkPos.set(0, 1.65, -(parseFloat(el('wid').value)||8)*0.22); setMode('walk'); };
+    el('togglePanel').onclick = () => {
+      const p = el('panel');
+      p.style.display = p.style.display === 'none' ? 'block' : 'none';
+    };
+
+    // Boshqaruv
+    const keys = {};
+    addEventListener('keydown', e => keys[e.code] = true);
+    addEventListener('keyup', e => keys[e.code] = false);
+
+    let drag = false, px = 0, py = 0;
+    renderer.domElement.addEventListener('pointerdown', e => { drag = true; px = e.clientX; py = e.clientY; });
+    addEventListener('pointerup', () => drag = false);
+    addEventListener('pointermove', e => {
+      if (!drag) return;
+      const dx = e.clientX - px, dy = e.clientY - py;
+      px = e.clientX; py = e.clientY;
+      if (mode === 'orbit') {
+        orbitYaw -= dx * 0.008;
+        orbitPitch = Math.max(0.15, Math.min(1.4, orbitPitch + dy * 0.008));
+      } else {
+        walkYaw -= dx * 0.005;
+        walkPitch = Math.max(-1.2, Math.min(1.2, walkPitch - dy * 0.005));
+      }
+    });
+
+    let joyVec = { x: 0, y: 0 }, joyActive = false;
+    const knob = el('joyKnob');
+    joyWrap.addEventListener('pointerdown', () => joyActive = true);
+    addEventListener('pointerup', () => { joyActive = false; joyVec = { x: 0, y: 0 }; knob.style.left = '35px'; knob.style.top = '35px'; });
+    addEventListener('pointermove', e => {
+      if (!joyActive) return;
+      const r = joyWrap.getBoundingClientRect();
+      let dx = e.clientX - (r.left + r.width / 2);
+      let dy = e.clientY - (r.top + r.height / 2);
+      const maxR = 35, d = Math.hypot(dx, dy);
+      if (d > maxR) { dx = (dx / d) * maxR; dy = (dy / d) * maxR; }
+      knob.style.left = (35 + dx) + 'px'; knob.style.top = (35 + dy) + 'px';
+      joyVec.x = dx / maxR; joyVec.y = dy / maxR;
+    });
+
+    const clock = new THREE.Clock();
+    function loop() {
+      requestAnimationFrame(loop);
+      const dt = Math.min(clock.getDelta(), 0.05);
+      if (mode === 'orbit') {
+        const floors = parseInt(el('floors').value) || 1;
+        const targetY = floors * 1.6;
+        camera.position.set(
+          orbitDist * Math.sin(orbitYaw) * Math.cos(orbitPitch),
+          targetY + orbitDist * Math.sin(orbitPitch),
+          orbitDist * Math.cos(orbitYaw) * Math.cos(orbitPitch)
+        );
+        camera.lookAt(0, targetY, 0);
+      } else {
+        const sp = 6 * dt;
+        const fwd = new THREE.Vector3(-Math.sin(walkYaw), 0, -Math.cos(walkYaw));
+        const rgt = new THREE.Vector3(Math.cos(walkYaw), 0, -Math.sin(walkYaw));
+        let mf = -joyVec.y, mr = joyVec.x;
+        if (keys['KeyW'] || keys['ArrowUp']) mf += 1;
+        if (keys['KeyS'] || keys['ArrowDown']) mf -= 1;
+        if (keys['KeyD'] || keys['ArrowRight']) mr += 1;
+        if (keys['KeyA'] || keys['ArrowLeft']) mr -= 1;
+        walkPos.addScaledVector(fwd, mf * sp);
+        walkPos.addScaledVector(rgt, mr * sp);
+        camera.position.copy(walkPos);
+        camera.quaternion.setFromEuler(new THREE.Euler(walkPitch, walkYaw, 0, 'YXZ'));
+      }
+      renderer.render(scene, camera);
+    }
+    loop();
+
+    addEventListener('resize', () => {
+      camera.aspect = innerWidth / innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(innerWidth, innerHeight);
+    });
+  </script>
+</body>
+</html>
