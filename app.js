@@ -1,4 +1,4 @@
-import * as THREE from 'https://unpkg.com/three@0.160.0/build/three.module.js';
+\import * as THREE from 'https://unpkg.com/three@0.160.0/build/three.module.js';
 
 const PRICES = { brick: 1800, cement: 55000, sand: 140000 };
 const el = id => document.getElementById(id);
@@ -7,8 +7,8 @@ const STAGE_NAMES = {
   1: '1/5 — 2D CAD Chizma',
   2: '2/5 — Karkas va Ustunlar',
   3: '3/5 — Plitalar va Zina',
-  4: '4/5 — Devor, Eshik va Balkonlar',
-  5: '5/5 — Tekstura va Render'
+  4: '4/5 — Devor, Podyezd va Balkon',
+  5: '5/5 — Ichki Dizayn va Render'
 };
 
 const scene = new THREE.Scene();
@@ -96,6 +96,8 @@ let mode = 'orbit';
 let orbitYaw = 0.35, orbitPitch = 0.35, orbitDist = 38;
 let walkPos = new THREE.Vector3(0, 1.65, 6);
 let walkYaw = 0, walkPitch = 0;
+let stairZones = []; // { xMin, xMax, zMin, zMax, yBase, H }
+let floorRanges = []; // { floor, yBase, yTop }
 
 function applyLighting() {
   if (isEvening) {
@@ -123,14 +125,41 @@ function syncFloorsDropdown() {
   return floors;
 }
 
-function addStairs(parent, x, y0, z, H, mat) {
-  const steps = 12;
+// Podyezd va zina (yurib chiqishga moslangan)
+function addStairsAndLobby(parent, x, y0, zCenter, H, trimMat, slabMat, floorIndex) {
+  const steps = 14;
   const stepH = H / steps;
+  const stepD = 0.34;
+  const zStart = zCenter + (steps * stepD) / 2;
+
+  // Podyezd maydonchasi (kafel)
+  const lobby = new THREE.Mesh(
+    new THREE.BoxGeometry(3.8, 0.08, 3.2),
+    new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.6 })
+  );
+  lobby.position.set(x, y0 + 0.3, zStart + 1.2);
+  parent.add(lobby);
+
   for (let i = 0; i < steps; i++) {
-    const s = new THREE.Mesh(new THREE.BoxGeometry(1.3, stepH * 0.65, 0.32), mat);
-    s.position.set(x, y0 + (i + 0.5) * stepH, z - i * 0.32);
+    const s = new THREE.Mesh(new THREE.BoxGeometry(1.7, stepH * 0.75, stepD), trimMat);
+    s.position.set(x, y0 + 0.26 + (i + 0.5) * stepH, zStart - i * stepD);
     parent.add(s);
   }
+
+  // Yuqori maydoncha (landing)
+  const landing = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.14, 1.5), slabMat);
+  landing.position.set(x, y0 + 0.26 + H, zStart - steps * stepD - 0.5);
+  parent.add(landing);
+
+  stairZones.push({
+    xMin: x - 1.2,
+    xMax: x + 1.2,
+    zMin: zStart - steps * stepD - 0.6,
+    zMax: zStart + 0.6,
+    yBase: y0 + 0.26,
+    H: H,
+    floorIndex
+  });
 }
 
 function addEntranceDoor(parent, x, y0, zFront, H, trimMat) {
@@ -181,10 +210,68 @@ function addBalcony(parent, x, y0, zFront, colorHex, trimMat) {
   parent.add(base, frontRail, leftRail, rightRail, ac);
 }
 
+// Xonalar ichki dizayni: 4 xona bo'lsa — 1: Oshxona, 2: Mehmonxona, 3: Yotoqxona, 4: Ish/Bolalar xonasi
+function addRoomInterior(parent, kind, cx, y0, cz, roomW, roomD, H) {
+  const woodMat = new THREE.MeshStandardMaterial({ color: 0x7c4a2d, roughness: 0.7 });
+  const darkWood = new THREE.MeshStandardMaterial({ color: 0x3b2314, roughness: 0.65 });
+  const fabricMat = new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.85 });
+  const bedMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.8 });
+  const rugMat = new THREE.MeshStandardMaterial({ color: 0x991b1b, roughness: 0.9 });
+  const counterMat = new THREE.MeshStandardMaterial({ color: 0xd1d5db, roughness: 0.4 });
+  const stoveMat = new THREE.MeshStandardMaterial({ color: 0x111827, roughness: 0.3 });
+
+  // Gilam
+  const rug = new THREE.Mesh(new THREE.BoxGeometry(roomW * 0.62, 0.03, roomD * 0.5), rugMat);
+  rug.position.set(cx, y0 + 0.28, cz);
+  parent.add(rug);
+
+  if (kind === 'kitchen') {
+    // Oshxona: stol-peshtax, plita, muzlatkich
+    const counter = new THREE.Mesh(new THREE.BoxGeometry(roomW * 0.78, 0.88, 0.65), counterMat);
+    counter.position.set(cx, y0 + 0.7, cz - roomD * 0.32);
+    const stove = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.9, 0.65), stoveMat);
+    stove.position.set(cx + roomW * 0.22, y0 + 0.71, cz - roomD * 0.3);
+    const fridge = new THREE.Mesh(new THREE.BoxGeometry(0.85, 1.95, 0.75), new THREE.MeshStandardMaterial({ color: 0xcbd5e1, metalness: 0.4, roughness: 0.3 }));
+    fridge.position.set(cx - roomW * 0.35, y0 + 1.24, cz - roomD * 0.28);
+    const table = new THREE.Mesh(new THREE.BoxGeometry(1.3, 0.75, 0.85), woodMat);
+    table.position.set(cx, y0 + 0.64, cz + 0.5);
+    parent.add(counter, stove, fridge, table);
+  } else if (kind === 'living') {
+    // Mehmonxona: divan, jurnal stoli, TV shkaf
+    const sofa = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.82, 0.9), fabricMat);
+    sofa.position.set(cx, y0 + 0.67, cz + roomD * 0.22);
+    const coffeeTable = new THREE.Mesh(new THREE.BoxGeometry(1.35, 0.42, 0.7), woodMat);
+    coffeeTable.position.set(cx, y0 + 0.48, cz - 0.2);
+    const tvStand = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.55, 0.45), darkWood);
+    tvStand.position.set(cx, y0 + 0.54, cz - roomD * 0.35);
+    const tv = new THREE.Mesh(new THREE.BoxGeometry(1.7, 0.95, 0.08), stoveMat);
+    tv.position.set(cx, y0 + 1.4, cz - roomD * 0.35);
+    parent.add(sofa, coffeeTable, tvStand, tv);
+  } else if (kind === 'bedroom') {
+    // Yotoqxona: krovat, tumbochka, shkaf
+    const bedFrame = new THREE.Mesh(new THREE.BoxGeometry(2.0, 0.45, 2.2), darkWood);
+    bedFrame.position.set(cx, y0 + 0.5, cz - 0.2);
+    const mattress = new THREE.Mesh(new THREE.BoxGeometry(1.85, 0.26, 2.05), bedMat);
+    mattress.position.set(cx, y0 + 0.84, cz - 0.2);
+    const wardrobe = new THREE.Mesh(new THREE.BoxGeometry(1.8, Math.min(2.3, H * 0.7), 0.6), woodMat);
+    wardrobe.position.set(cx + roomW * 0.3, y0 + 1.3, cz + roomD * 0.3);
+    parent.add(bedFrame, mattress, wardrobe);
+  } else {
+    // 4-xona (Ish / Bolalar xonasi): yozuv stoli, stul, kitob javoni
+    const desk = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.76, 0.72), woodMat);
+    desk.position.set(cx - 0.4, y0 + 0.64, cz - roomD * 0.25);
+    const chair = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.5, 0.55), fabricMat);
+    chair.position.set(cx - 0.4, y0 + 0.52, cz + 0.25);
+    const shelf = new THREE.Mesh(new THREE.BoxGeometry(1.4, 1.8, 0.38), darkWood);
+    shelf.position.set(cx + roomW * 0.28, y0 + 1.15, cz + roomD * 0.25);
+    parent.add(desk, chair, shelf);
+  }
+}
+
 function buildScene() {
   try {
     const floors = syncFloorsDropdown();
-    const rooms = parseInt(el('rooms').value) || 6;
+    const rooms = Math.max(3, parseInt(el('rooms').value) || 4);
     const L = Math.max(8, parseFloat(el('len').value) || 18);
     const W = Math.max(6, parseFloat(el('wid').value) || 12);
     const H = Math.max(2.7, parseFloat(el('hei').value) || 3.5);
@@ -193,6 +280,8 @@ function buildScene() {
     const waste = 1 + (Math.max(0, parseFloat(el('waste').value) || 0) / 100);
 
     [gBlueprint, gColumns, gSlabs, gWalls, gDetails].forEach(g => g.clear());
+    stairZones = [];
+    floorRanges = [];
 
     const wallHex = el('wallColor').value;
     const wallMat = new THREE.MeshStandardMaterial({
@@ -200,6 +289,7 @@ function buildScene() {
       color: currentStage >= 5 ? 0xffffff : wallHex,
       roughness: 0.72
     });
+    const innerWallMat = new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.85 });
     const slabMat = new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.85 });
     const colMat = new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.5 });
     const trimMat = new THREE.MeshStandardMaterial({ color: el('trimColor').value, roughness: 0.4 });
@@ -209,6 +299,7 @@ function buildScene() {
     const zFront = z0 + W / 2;
 
     const balconyPalette = [0x94a3b8, 0x84cc16, 0xd97706, 0xcbd5e1, 0x64748b];
+    const roomOrder = ['kitchen', 'living', 'bedroom', 'study'];
 
     const bp = new THREE.Mesh(
       new THREE.PlaneGeometry(L + 1.5, W + 1.5),
@@ -220,7 +311,9 @@ function buildScene() {
 
     for (let f = 0; f < floors; f++) {
       const y0 = f * H;
+      floorRanges.push({ floor: f + 1, yBase: y0, yTop: y0 + H });
 
+      // 2. Ustunlar
       [-L / 2, 0, L / 2].forEach(cx => {
         [z0 - W / 2, zFront].forEach(cz => {
           const col = new THREE.Mesh(new THREE.BoxGeometry(0.45, H, 0.45), colMat);
@@ -229,11 +322,17 @@ function buildScene() {
         });
       });
 
+      // 3. Plita, podyezd va zina
       const slab = new THREE.Mesh(new THREE.BoxGeometry(L + 0.3, 0.26, W + 0.3), slabMat);
       slab.position.set(0, y0 + 0.13, z0);
       gSlabs.add(slab);
-      if (f < floors - 1) addStairs(gSlabs, L * 0.24, y0 + 0.26, z0 + 1.8, H, trimMat);
 
+      const stairX = -L / 2 + 2.4;
+      if (f < floors - 1) {
+        addStairsAndLobby(gSlabs, stairX, y0, z0, H, trimMat, slabMat, f + 1);
+      }
+
+      // 4. Tashqi devorlar
       const backW = new THREE.Mesh(new THREE.BoxGeometry(L, H, wallT), wallMat);
       backW.position.set(0, y0 + H / 2, z0 - W / 2);
       const leftW = new THREE.Mesh(new THREE.BoxGeometry(wallT, H, W), wallMat);
@@ -248,6 +347,23 @@ function buildScene() {
         addEntranceDoor(gWalls, 0, y0, zFront, H, trimMat);
       }
 
+      // Ichki bo‘linma devorlar + har bir xonaning dizayni
+      const usableL = L - 4.2;
+      const roomW = usableL / rooms;
+      for (let r = 0; r < rooms; r++) {
+        const rCenterX = -L / 2 + 4.2 + (r + 0.5) * roomW;
+        if (r > 0) {
+          const partWall = new THREE.Mesh(new THREE.BoxGeometry(0.16, H * 0.92, W * 0.72), innerWallMat);
+          partWall.position.set(rCenterX - roomW / 2, y0 + 0.26 + (H * 0.92) / 2, z0 - W * 0.1);
+          gWalls.add(partWall);
+        }
+        if (currentStage >= 5) {
+          const kind = roomOrder[r % roomOrder.length];
+          addRoomInterior(gDetails, kind, rCenterX, y0, z0 - W * 0.1, roomW, W * 0.75, H);
+        }
+      }
+
+      // Derazalar va balkonlar
       const cols = Math.max(3, Math.floor(L / 4.2));
       for (let i = 0; i < cols; i++) {
         const wx = -L / 2 + 2.1 + i * ((L - 4.2) / Math.max(1, cols - 1));
@@ -272,6 +388,7 @@ function buildScene() {
       }
     }
 
+    // 5. Tom va daraxtlar
     const topY = floors * H;
     if (el('bType').value === 'dom' || floors >= 3) {
       const flatRoof = new THREE.Mesh(new THREE.BoxGeometry(L + 0.5, 0.45, W + 0.5), roofMat);
@@ -301,6 +418,7 @@ function buildScene() {
 
     updateStageVisibility();
 
+    // Smeta
     const perim = 2 * (L + W);
     const innerArea = (rooms - 1) * (W * 0.6) * H * floors;
     const totalArea = perim * H * floors + innerArea;
@@ -371,8 +489,20 @@ el('btnWalk').onclick = () => {
   currentStage = 5; buildScene();
   const f = parseInt(el('activeFloor').value) || 1;
   const H = parseFloat(el('hei').value) || 3.5;
+  const L = parseFloat(el('len').value) || 18;
   const yardD = parseFloat(el('yardDepth').value) || 8;
-  walkPos.set(0, (f - 1) * H + 1.65, -yardD / 2 + 2);
+  walkPos.set(-L / 2 + 2.4, (f - 1) * H + 1.9, -yardD / 2 + 5.5);
+  setMode('walk');
+};
+el('btnStairsUp').onclick = () => {
+  currentStage = 5; buildScene();
+  const floors = parseInt(el('floors').value) || 2;
+  const nextF = Math.min(floors, (parseInt(el('activeFloor').value) || 1) + 1);
+  el('activeFloor').value = String(nextF);
+  const H = parseFloat(el('hei').value) || 3.5;
+  const L = parseFloat(el('len').value) || 18;
+  const yardD = parseFloat(el('yardDepth').value) || 8;
+  walkPos.set(-L / 2 + 4.8, (nextF - 1) * H + 1.9, -yardD / 2);
   setMode('walk');
 };
 el('tpStairs').onclick = el('btnWalk').onclick;
@@ -424,6 +554,18 @@ addEventListener('pointermove', e => {
   joyVec.x = dx / maxR; joyVec.y = dy / maxR;
 });
 
+function getFloorEyeHeight(pos) {
+  for (const z of stairZones) {
+    if (pos.x >= z.xMin && pos.x <= z.xMax && pos.z >= z.zMin && pos.z <= z.zMax) {
+      const t = Math.max(0, Math.min(1, (z.zMax - pos.z) / Math.max(0.1, z.zMax - z.zMin)));
+      return z.yBase + t * z.H + 1.65;
+    }
+  }
+  const H = parseFloat(el('hei').value) || 3.5;
+  const curFloor = Math.max(0, Math.floor((pos.y - 0.5) / H));
+  return curFloor * H + 1.9;
+}
+
 const clock = new THREE.Clock();
 function loop() {
   requestAnimationFrame(loop);
@@ -449,8 +591,12 @@ function loop() {
     if (keys['KeyA'] || keys['ArrowLeft']) mr -= 1;
     walkPos.addScaledVector(fwd, mf * sp);
     walkPos.addScaledVector(rgt, mr * sp);
+
+    const targetY = getFloorEyeHeight(walkPos);
+    walkPos.y += (targetY - walkPos.y) * Math.min(1, dt * 10);
     if (keys['KeyE']) walkPos.y += 4 * dt;
     if (keys['KeyQ']) walkPos.y = Math.max(1.65, walkPos.y - 4 * dt);
+
     camera.position.copy(walkPos);
     camera.quaternion.setFromEuler(new THREE.Euler(walkPitch, walkYaw, 0, 'YXZ'));
   }
