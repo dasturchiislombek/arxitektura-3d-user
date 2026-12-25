@@ -40,7 +40,10 @@ body {
   display: flex; flex-direction: column; align-items: center; gap: 6px;
 }
 .role-btn:hover { border-color: #60a5fa; transform: translateY(-2px); }
-.role-ico { font-size: 26px; }
+.role-ico {
+  width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center;
+  background: rgba(59,130,246,0.22); color: #93c5fd; font-weight: 800; font-size: 15px;
+}
 .role-btn small { color: var(--muted); font-size: 11px; }
 
 .topbar {
