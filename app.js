@@ -1,4 +1,21 @@
-\import * as THREE from 'https://unpkg.com/three@0.160.0/build/three.module.js';
+async function loadThree() {
+  const urls = [
+    'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js',
+    'https://unpkg.com/three@0.160.0/build/three.module.js',
+    'https://esm.sh/three@0.160.0'
+  ];
+  let lastErr;
+  for (const u of urls) {
+    try {
+      return await import(u);
+    } catch (e) {
+      lastErr = e;
+    }
+  }
+  throw lastErr || new Error('Three.js yuklanmadi');
+}
+
+const THREE = await loadThree();
 
 const PRICES = { brick: 1800, cement: 55000, sand: 140000 };
 const el = id => document.getElementById(id);
@@ -96,8 +113,8 @@ let mode = 'orbit';
 let orbitYaw = 0.35, orbitPitch = 0.35, orbitDist = 38;
 let walkPos = new THREE.Vector3(0, 1.65, 6);
 let walkYaw = 0, walkPitch = 0;
-let stairZones = []; // { xMin, xMax, zMin, zMax, yBase, H }
-let floorRanges = []; // { floor, yBase, yTop }
+let stairZones = [];
+let floorRanges = [];
 
 function applyLighting() {
   if (isEvening) {
@@ -125,14 +142,12 @@ function syncFloorsDropdown() {
   return floors;
 }
 
-// Podyezd va zina (yurib chiqishga moslangan)
 function addStairsAndLobby(parent, x, y0, zCenter, H, trimMat, slabMat, floorIndex) {
   const steps = 14;
   const stepH = H / steps;
   const stepD = 0.34;
   const zStart = zCenter + (steps * stepD) / 2;
 
-  // Podyezd maydonchasi (kafel)
   const lobby = new THREE.Mesh(
     new THREE.BoxGeometry(3.8, 0.08, 3.2),
     new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.6 })
@@ -146,7 +161,6 @@ function addStairsAndLobby(parent, x, y0, zCenter, H, trimMat, slabMat, floorInd
     parent.add(s);
   }
 
-  // Yuqori maydoncha (landing)
   const landing = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.14, 1.5), slabMat);
   landing.position.set(x, y0 + 0.26 + H, zStart - steps * stepD - 0.5);
   parent.add(landing);
@@ -210,7 +224,6 @@ function addBalcony(parent, x, y0, zFront, colorHex, trimMat) {
   parent.add(base, frontRail, leftRail, rightRail, ac);
 }
 
-// Xonalar ichki dizayni: 4 xona bo'lsa — 1: Oshxona, 2: Mehmonxona, 3: Yotoqxona, 4: Ish/Bolalar xonasi
 function addRoomInterior(parent, kind, cx, y0, cz, roomW, roomD, H) {
   const woodMat = new THREE.MeshStandardMaterial({ color: 0x7c4a2d, roughness: 0.7 });
   const darkWood = new THREE.MeshStandardMaterial({ color: 0x3b2314, roughness: 0.65 });
@@ -220,13 +233,11 @@ function addRoomInterior(parent, kind, cx, y0, cz, roomW, roomD, H) {
   const counterMat = new THREE.MeshStandardMaterial({ color: 0xd1d5db, roughness: 0.4 });
   const stoveMat = new THREE.MeshStandardMaterial({ color: 0x111827, roughness: 0.3 });
 
-  // Gilam
   const rug = new THREE.Mesh(new THREE.BoxGeometry(roomW * 0.62, 0.03, roomD * 0.5), rugMat);
   rug.position.set(cx, y0 + 0.28, cz);
   parent.add(rug);
 
   if (kind === 'kitchen') {
-    // Oshxona: stol-peshtax, plita, muzlatkich
     const counter = new THREE.Mesh(new THREE.BoxGeometry(roomW * 0.78, 0.88, 0.65), counterMat);
     counter.position.set(cx, y0 + 0.7, cz - roomD * 0.32);
     const stove = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.9, 0.65), stoveMat);
@@ -237,7 +248,6 @@ function addRoomInterior(parent, kind, cx, y0, cz, roomW, roomD, H) {
     table.position.set(cx, y0 + 0.64, cz + 0.5);
     parent.add(counter, stove, fridge, table);
   } else if (kind === 'living') {
-    // Mehmonxona: divan, jurnal stoli, TV shkaf
     const sofa = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.82, 0.9), fabricMat);
     sofa.position.set(cx, y0 + 0.67, cz + roomD * 0.22);
     const coffeeTable = new THREE.Mesh(new THREE.BoxGeometry(1.35, 0.42, 0.7), woodMat);
@@ -248,7 +258,6 @@ function addRoomInterior(parent, kind, cx, y0, cz, roomW, roomD, H) {
     tv.position.set(cx, y0 + 1.4, cz - roomD * 0.35);
     parent.add(sofa, coffeeTable, tvStand, tv);
   } else if (kind === 'bedroom') {
-    // Yotoqxona: krovat, tumbochka, shkaf
     const bedFrame = new THREE.Mesh(new THREE.BoxGeometry(2.0, 0.45, 2.2), darkWood);
     bedFrame.position.set(cx, y0 + 0.5, cz - 0.2);
     const mattress = new THREE.Mesh(new THREE.BoxGeometry(1.85, 0.26, 2.05), bedMat);
@@ -257,7 +266,6 @@ function addRoomInterior(parent, kind, cx, y0, cz, roomW, roomD, H) {
     wardrobe.position.set(cx + roomW * 0.3, y0 + 1.3, cz + roomD * 0.3);
     parent.add(bedFrame, mattress, wardrobe);
   } else {
-    // 4-xona (Ish / Bolalar xonasi): yozuv stoli, stul, kitob javoni
     const desk = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.76, 0.72), woodMat);
     desk.position.set(cx - 0.4, y0 + 0.64, cz - roomD * 0.25);
     const chair = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.5, 0.55), fabricMat);
@@ -313,7 +321,6 @@ function buildScene() {
       const y0 = f * H;
       floorRanges.push({ floor: f + 1, yBase: y0, yTop: y0 + H });
 
-      // 2. Ustunlar
       [-L / 2, 0, L / 2].forEach(cx => {
         [z0 - W / 2, zFront].forEach(cz => {
           const col = new THREE.Mesh(new THREE.BoxGeometry(0.45, H, 0.45), colMat);
@@ -322,7 +329,6 @@ function buildScene() {
         });
       });
 
-      // 3. Plita, podyezd va zina
       const slab = new THREE.Mesh(new THREE.BoxGeometry(L + 0.3, 0.26, W + 0.3), slabMat);
       slab.position.set(0, y0 + 0.13, z0);
       gSlabs.add(slab);
@@ -332,7 +338,6 @@ function buildScene() {
         addStairsAndLobby(gSlabs, stairX, y0, z0, H, trimMat, slabMat, f + 1);
       }
 
-      // 4. Tashqi devorlar
       const backW = new THREE.Mesh(new THREE.BoxGeometry(L, H, wallT), wallMat);
       backW.position.set(0, y0 + H / 2, z0 - W / 2);
       const leftW = new THREE.Mesh(new THREE.BoxGeometry(wallT, H, W), wallMat);
@@ -347,7 +352,6 @@ function buildScene() {
         addEntranceDoor(gWalls, 0, y0, zFront, H, trimMat);
       }
 
-      // Ichki bo‘linma devorlar + har bir xonaning dizayni
       const usableL = L - 4.2;
       const roomW = usableL / rooms;
       for (let r = 0; r < rooms; r++) {
@@ -363,7 +367,6 @@ function buildScene() {
         }
       }
 
-      // Derazalar va balkonlar
       const cols = Math.max(3, Math.floor(L / 4.2));
       for (let i = 0; i < cols; i++) {
         const wx = -L / 2 + 2.1 + i * ((L - 4.2) / Math.max(1, cols - 1));
@@ -388,7 +391,6 @@ function buildScene() {
       }
     }
 
-    // 5. Tom va daraxtlar
     const topY = floors * H;
     if (el('bType').value === 'dom' || floors >= 3) {
       const flatRoof = new THREE.Mesh(new THREE.BoxGeometry(L + 0.5, 0.45, W + 0.5), roofMat);
@@ -418,7 +420,6 @@ function buildScene() {
 
     updateStageVisibility();
 
-    // Smeta
     const perim = 2 * (L + W);
     const innerArea = (rooms - 1) * (W * 0.6) * H * floors;
     const totalArea = perim * H * floors + innerArea;
@@ -436,6 +437,7 @@ function buildScene() {
     el('stTotal').textContent = `${totalCost.toLocaleString()} so‘m`;
   } catch (err) {
     console.error('buildScene xatosi:', err);
+    el('stageLabel').textContent = '3D xato: ' + err.message;
   }
 }
 
