@@ -11,14 +11,14 @@
     <div class="modal-card">
       <div class="modal-badge">🏛️ APEX BIM STUDIO</div>
       <h2>Kim bo‘lib kirasiz? 🎭</h2>
-      <p>Ma’lumotni kiriting va binoni videodagidek 5 bosqichda 3D qilib ko‘ring.</p>
+      <p>Ma’lumotni kiriting va binoni 5 bosqichda 3D qilib ko‘ring.</p>
       <div class="role-grid">
-        <button id="chooseMaster" class="role-btn">
+        <button id="chooseMaster" class="role-btn" type="button">
           <span class="role-ico">👷</span>
           <strong>Ustamiz</strong>
           <small>Devor, zaxira %, yuzalar, smeta</small>
         </button>
-        <button id="chooseUser" class="role-btn">
+        <button id="chooseUser" class="role-btn" type="button">
           <span class="role-ico">🧑</span>
           <strong>Oddiy odam</strong>
           <small>O‘lcham, rang, 3D animatsiya</small>
@@ -36,11 +36,11 @@
       </div>
     </div>
     <div class="top-actions">
-      <button class="pill-btn active" id="btnOrbit">🛰️ 3D Fasad</button>
-      <button class="pill-btn" id="btnWalk">🚶 Ichkarida</button>
-      <button class="pill-btn" id="btnTime">☀️ Kunduzgi</button>
-      <button class="pill-btn" id="btnShot">📸 PNG</button>
-      <button class="pill-btn" id="togglePanel">⚙️ Panel</button>
+      <button class="pill-btn active" id="btnOrbit" type="button">🛰️ 3D Fasad</button>
+      <button class="pill-btn" id="btnWalk" type="button">🚶 Ichkarida</button>
+      <button class="pill-btn" id="btnTime" type="button">☀️ Kunduzgi</button>
+      <button class="pill-btn" id="btnShot" type="button">📸 PNG</button>
+      <button class="pill-btn" id="togglePanel" type="button">⚙️ Panel</button>
     </div>
   </header>
 
@@ -98,12 +98,12 @@
       </div>
     </div>
 
-    <button class="btn play-btn mb-8" id="btnBuildAnim">🎬 Qurilishni ko‘rsat (Animatsiya)</button>
+    <button class="btn play-btn mb-8" id="btnBuildAnim" type="button">🎬 Qurilishni ko‘rsat (Animatsiya)</button>
 
     <div class="sec-title">🪜 Qavatga kirish</div>
     <div class="grid-2 mb-8">
       <select id="activeFloor"></select>
-      <button class="btn" id="tpStairs">🚪 Shu qavatga kir</button>
+      <button class="btn" id="tpStairs" type="button">🚪 Shu qavatga kir</button>
     </div>
 
     <div class="smeta-box">
@@ -119,7 +119,6 @@
     </div>
   </aside>
 
-  <!-- 5 Bosqichli slayder (videodagidek) -->
   <div class="stage-bar">
     <div class="stage-steps">
       <span class="step-dot" data-s="1">1. Chizma</span>
@@ -133,6 +132,23 @@
 
   <div id="joyWrap"><div id="joyKnob"></div></div>
 
+  <!-- Sug'urta skript: modal hech qachon qotib qolmaydi -->
+  <script>
+    window.__selectedRole = null;
+    window.__enterRole = function (role) {
+      window.__selectedRole = role;
+      document.body.classList.toggle('user-mode', role === 'user');
+      var modal = document.getElementById('roleModal');
+      if (modal) modal.style.display = 'none';
+      window.dispatchEvent(new CustomEvent('apex-role-selected', { detail: role }));
+    };
+    document.getElementById('chooseMaster').addEventListener('click', function () {
+      window.__enterRole('master');
+    });
+    document.getElementById('chooseUser').addEventListener('click', function () {
+      window.__enterRole('user');
+    });
+  </script>
   <script type="module" src="./app.js"></script>
 </body>
 </html>
