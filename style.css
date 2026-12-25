@@ -1,6 +1,6 @@
 :root {
   --bg: #070b14;
-  --card: rgba(15, 23, 42, 0.84);
+  --card: rgba(15, 23, 42, 0.86);
   --border: rgba(148, 163, 184, 0.22);
   --text: #f8fafc;
   --muted: #94a3b8;
@@ -15,8 +15,15 @@ body {
   color: var(--text);
   overflow: hidden;
 }
+.hidden { display: none !important; }
 .mb-8 { margin-bottom: 8px; }
 .mt-0 { margin-top: 0; }
+
+#planCanvas {
+  position: fixed; inset: 0; z-index: 15;
+  width: 100vw; height: 100vh;
+  background: #f8fafc;
+}
 
 .modal-backdrop {
   position: fixed; inset: 0; z-index: 100;
