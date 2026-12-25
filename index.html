@@ -149,6 +149,17 @@
       window.__enterRole('user');
     });
   </script>
-  <script type="module" src="./app.js"></script>
+  <script type="module">
+    async function boot() {
+      try {
+        await import('./app.js');
+      } catch (e) {
+        console.error(e);
+        var sub = document.getElementById('stageLabel');
+        if (sub) sub.textContent = 'Xato: ' + (e && e.message ? e.message : 'app.js yuklanmadi');
+      }
+    }
+    boot();
+  </script>
 </body>
 </html>
