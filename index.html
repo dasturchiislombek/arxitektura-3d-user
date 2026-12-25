@@ -3,25 +3,25 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>APEX BIM — 3D Fasad, Chizma va Smeta</title>
+  <title>APEX BIM — 5 Bosqichli 3D Arxitektura</title>
   <link rel="stylesheet" href="./style.css" />
 </head>
 <body>
   <div id="roleModal" class="modal-backdrop">
     <div class="modal-card">
-      <div class="modal-badge">🏛️ APEX BIM</div>
+      <div class="modal-badge">🏛️ APEX BIM STUDIO</div>
       <h2>Kim bo‘lib kirasiz? 🎭</h2>
-      <p>Usta uchun batafsil smeta, oddiy odam uchun 2D chizma va 3D ko‘rinish.</p>
+      <p>Ma’lumotni kiriting va binoni videodagidek 5 bosqichda 3D qilib ko‘ring.</p>
       <div class="role-grid">
         <button id="chooseMaster" class="role-btn">
           <span class="role-ico">👷</span>
           <strong>Ustamiz</strong>
-          <small>Devor, zaxira %, yuzalar, narx</small>
+          <small>Devor, zaxira %, yuzalar, smeta</small>
         </button>
         <button id="chooseUser" class="role-btn">
           <span class="role-ico">🧑</span>
           <strong>Oddiy odam</strong>
-          <small>O‘lcham, rang, chizma, 3D</small>
+          <small>O‘lcham, rang, 3D animatsiya</small>
         </button>
       </div>
     </div>
@@ -32,23 +32,20 @@
       <div class="brand-badge">3D</div>
       <div>
         <div class="brand-title">APEX BIM 3D</div>
-        <div class="brand-sub" id="roleBadge">Rejim tanlanmagan</div>
+        <div class="brand-sub" id="stageLabel">Bosqich: Tayyor (5/5)</div>
       </div>
     </div>
     <div class="top-actions">
-      <button class="pill-btn active" id="btnOrbit">🛰️ Fasad / 3D</button>
-      <button class="pill-btn" id="btnPlan">📐 2D Chizma</button>
+      <button class="pill-btn active" id="btnOrbit">🛰️ 3D Fasad</button>
       <button class="pill-btn" id="btnWalk">🚶 Ichkarida</button>
-      <button class="pill-btn" id="btnTime">🌙 Kechki yorug‘lik</button>
+      <button class="pill-btn" id="btnTime">☀️ Kunduzgi</button>
       <button class="pill-btn" id="btnShot">📸 PNG</button>
       <button class="pill-btn" id="togglePanel">⚙️ Panel</button>
     </div>
   </header>
 
-  <canvas id="planCanvas" class="hidden"></canvas>
-
   <aside id="panel">
-    <div class="sec-title">🏗️ Obyekt va Xonalar</div>
+    <div class="sec-title">🏗️ Bino o‘lchamlari</div>
     <div class="grid-2 mb-8">
       <div>
         <label>Turi</label>
@@ -70,25 +67,25 @@
 
     <div class="grid-3 mb-8">
       <div><label>Uzunlik (m)</label><input id="len" type="number" value="18" min="8" max="45" step="0.5" /></div>
-      <div><label>Eni (m)</label><input id="wid" type="number" value="14" min="6" max="30" step="0.5" /></div>
+      <div><label>Eni (m)</label><input id="wid" type="number" value="12" min="6" max="30" step="0.5" /></div>
       <div><label>Bo‘yi (m)</label><input id="hei" type="number" value="3.5" min="2.7" max="5" step="0.1" /></div>
     </div>
 
     <div class="grid-2 mb-8">
       <div><label>Qavat (1–12)</label><input id="floors" type="number" value="2" min="1" max="12" step="1" /></div>
-      <div><label>Hovli (m)</label><input id="yardDepth" type="number" value="10" min="2" max="30" step="1" /></div>
+      <div><label>Hovli (m)</label><input id="yardDepth" type="number" value="8" min="2" max="25" step="1" /></div>
     </div>
 
-    <div class="sec-title">🎨 Fasad va Interyer ranglari</div>
-    <div class="grid-3">
-      <div><label>Fasad</label><input id="wallColor" type="color" value="#efe6d8" /></div>
-      <div><label>Tom</label><input id="roofColor" type="color" value="#374151" /></div>
-      <div><label>Rom / Zina</label><input id="trimColor" type="color" value="#1f2937" /></div>
+    <div class="sec-title">🎨 Ranglar</div>
+    <div class="grid-3 mb-8">
+      <div><label>Fasad</label><input id="wallColor" type="color" value="#e8dfd1" /></div>
+      <div><label>Tom</label><input id="roofColor" type="color" value="#2f3640" /></div>
+      <div><label>Rom / Zina</label><input id="trimColor" type="color" value="#1e293b" /></div>
     </div>
 
     <div class="master-only">
       <div class="sec-title">👷 Usta sozlamalari</div>
-      <div class="grid-2">
+      <div class="grid-2 mb-8">
         <div>
           <label>Devor qalinligi</label>
           <select id="thick">
@@ -101,10 +98,12 @@
       </div>
     </div>
 
-    <div class="sec-title">🪜 Qavat va Zina</div>
+    <button class="btn play-btn mb-8" id="btnBuildAnim">🎬 Qurilishni ko‘rsat (Animatsiya)</button>
+
+    <div class="sec-title">🪜 Qavatga kirish</div>
     <div class="grid-2 mb-8">
       <select id="activeFloor"></select>
-      <button class="btn" id="tpStairs">🪜 Zinaga chiq</button>
+      <button class="btn" id="tpStairs">🚪 Shu qavatga kir</button>
     </div>
 
     <div class="smeta-box">
@@ -120,8 +119,19 @@
     </div>
   </aside>
 
+  <!-- 5 Bosqichli slayder (videodagidek) -->
+  <div class="stage-bar">
+    <div class="stage-steps">
+      <span class="step-dot" data-s="1">1. Chizma</span>
+      <span class="step-dot" data-s="2">2. Ustun</span>
+      <span class="step-dot" data-s="3">3. Plita</span>
+      <span class="step-dot" data-s="4">4. Devor</span>
+      <span class="step-dot active" data-s="5">5. Render</span>
+    </div>
+    <input id="stageRange" type="range" min="1" max="5" step="1" value="5" />
+  </div>
+
   <div id="joyWrap"><div id="joyKnob"></div></div>
-  <div id="hint">🖱️ Tashqarida: aylantir | 🪜 Zinada: E/Q yuqori-past | 🚶 WASD / Joystick</div>
 
   <script type="module" src="./app.js"></script>
 </body>
