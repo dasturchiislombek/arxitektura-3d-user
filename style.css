@@ -15,6 +15,12 @@ body {
   color: var(--text);
   overflow: hidden;
 }
+canvas {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  display: block;
+}
 .mb-8 { margin-bottom: 8px; }
 .mt-0 { margin-top: 0; }
 
