@@ -3,23 +3,23 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>APEX BIM — 5 Bosqichli 3D Arxitektura</title>
+  <title>APEX BIM — Ichki Dizayn, Podyezd va Zina</title>
   <link rel="stylesheet" href="./style.css" />
 </head>
 <body>
   <div id="roleModal" class="modal-backdrop">
     <div class="modal-card">
-      <div class="modal-badge">🏛️ APEX BIM STUDIO</div>
-      <h2>Kim bo‘lib kirasiz? 🎭</h2>
-      <p>Ma’lumotni kiriting va binoni 5 bosqichda 3D qilib ko‘ring.</p>
+      <div class="modal-badge">APEX BIM STUDIO</div>
+      <h2>Kim bo‘lib kirasiz?</h2>
+      <p>Ma’lumotni kiriting, podyezd va xonalar ichki dizayni bilan 3D ko‘ring.</p>
       <div class="role-grid">
         <button id="chooseMaster" class="role-btn" type="button">
-          <span class="role-ico">👷</span>
+          <span class="role-ico">U</span>
           <strong>Ustamiz</strong>
           <small>Devor, zaxira %, yuzalar, smeta</small>
         </button>
         <button id="chooseUser" class="role-btn" type="button">
-          <span class="role-ico">🧑</span>
+          <span class="role-ico">O</span>
           <strong>Oddiy odam</strong>
           <small>O‘lcham, rang, 3D animatsiya</small>
         </button>
@@ -36,30 +36,31 @@
       </div>
     </div>
     <div class="top-actions">
-      <button class="pill-btn active" id="btnOrbit" type="button">🛰️ 3D Fasad</button>
-      <button class="pill-btn" id="btnWalk" type="button">🚶 Ichkarida</button>
-      <button class="pill-btn" id="btnTime" type="button">☀️ Kunduzgi</button>
-      <button class="pill-btn" id="btnShot" type="button">📸 PNG</button>
-      <button class="pill-btn" id="togglePanel" type="button">⚙️ Panel</button>
+      <button class="pill-btn active" id="btnOrbit" type="button">3D Fasad</button>
+      <button class="pill-btn" id="btnWalk" type="button">Ichkarida</button>
+      <button class="pill-btn" id="btnStairsUp" type="button">Zinadan 1-qavat</button>
+      <button class="pill-btn" id="btnTime" type="button">Kunduzgi</button>
+      <button class="pill-btn" id="btnShot" type="button">PNG</button>
+      <button class="pill-btn" id="togglePanel" type="button">Panel</button>
     </div>
   </header>
 
   <aside id="panel">
-    <div class="sec-title">🏗️ Bino o‘lchamlari</div>
+    <div class="sec-title">Bino o‘lchamlari</div>
     <div class="grid-2 mb-8">
       <div>
         <label>Turi</label>
         <select id="bType">
-          <option value="house" selected>🏡 Hovli uy</option>
-          <option value="dom">🏢 Dom (Ko‘p qavatli)</option>
+          <option value="house" selected>Hovli uy</option>
+          <option value="dom">Dom (Ko‘p qavatli)</option>
         </select>
       </div>
       <div>
         <label>Xonalar soni</label>
         <select id="rooms">
           <option value="3">3 xona</option>
-          <option value="4">4 xona</option>
-          <option value="6" selected>6 xona</option>
+          <option value="4" selected>4 xona</option>
+          <option value="6">6 xona</option>
           <option value="8">8 xona</option>
         </select>
       </div>
@@ -76,7 +77,7 @@
       <div><label>Hovli (m)</label><input id="yardDepth" type="number" value="8" min="2" max="25" step="1" /></div>
     </div>
 
-    <div class="sec-title">🎨 Ranglar</div>
+    <div class="sec-title">Ranglar</div>
     <div class="grid-3 mb-8">
       <div><label>Fasad</label><input id="wallColor" type="color" value="#e8dfd1" /></div>
       <div><label>Tom</label><input id="roofColor" type="color" value="#2f3640" /></div>
@@ -84,7 +85,7 @@
     </div>
 
     <div class="master-only">
-      <div class="sec-title">👷 Usta sozlamalari</div>
+      <div class="sec-title">Usta sozlamalari</div>
       <div class="grid-2 mb-8">
         <div>
           <label>Devor qalinligi</label>
@@ -98,22 +99,22 @@
       </div>
     </div>
 
-    <button class="btn play-btn mb-8" id="btnBuildAnim" type="button">🎬 Qurilishni ko‘rsat (Animatsiya)</button>
+    <button class="btn play-btn mb-8" id="btnBuildAnim" type="button">Qurilishni ko‘rsat (Animatsiya)</button>
 
-    <div class="sec-title">🪜 Qavatga kirish</div>
+    <div class="sec-title">Qavatga kirish</div>
     <div class="grid-2 mb-8">
       <select id="activeFloor"></select>
-      <button class="btn" id="tpStairs" type="button">🚪 Shu qavatga kir</button>
+      <button class="btn" id="tpStairs" type="button">Shu qavatga kir</button>
     </div>
 
     <div class="smeta-box">
-      <div class="sec-title mt-0">📊 Smeta hisob-kitobi</div>
-      <div class="stat-row"><span>🧱 G‘isht</span><span class="stat-val" id="stBrick">0 dona</span></div>
-      <div class="stat-row"><span>🪨 Sement (50 kg)</span><span class="stat-val" id="stCement">0 qop</span></div>
-      <div class="stat-row"><span>🏖️ Qum</span><span class="stat-val" id="stSand">0 m³</span></div>
-      <div class="stat-row master-only"><span>📐 Devor yuzasi</span><span class="stat-val" id="stArea">0 m²</span></div>
+      <div class="sec-title mt-0">Smeta hisob-kitobi</div>
+      <div class="stat-row"><span>G‘isht</span><span class="stat-val" id="stBrick">0 dona</span></div>
+      <div class="stat-row"><span>Sement (50 kg)</span><span class="stat-val" id="stCement">0 qop</span></div>
+      <div class="stat-row"><span>Qum</span><span class="stat-val" id="stSand">0 m³</span></div>
+      <div class="stat-row master-only"><span>Devor yuzasi</span><span class="stat-val" id="stArea">0 m²</span></div>
       <div class="total-box">
-        <span>💵 Taxminiy jami</span>
+        <span>Taxminiy jami</span>
         <span class="total-price" id="stTotal">0 so‘m</span>
       </div>
     </div>
@@ -132,7 +133,6 @@
 
   <div id="joyWrap"><div id="joyKnob"></div></div>
 
-  <!-- Sug'urta skript: modal hech qachon qotib qolmaydi -->
   <script>
     window.__selectedRole = null;
     window.__enterRole = function (role) {
