@@ -11,14 +11,6 @@ const STAGE_NAMES = {
   5: '5/5 — Tekstura va Render ✨'
 };
 
-function setRole(role) {
-  document.body.classList.toggle('user-mode', role === 'user');
-  el('roleModal').style.display = 'none';
-  startBuildAnimation();
-}
-el('chooseMaster').onclick = () => setRole('master');
-el('chooseUser').onclick = () => setRole('user');
-
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x0b1220);
 scene.fog = new THREE.FogExp2(0x0b1220, 0.007);
@@ -43,7 +35,6 @@ const ground = new THREE.Mesh(
 ground.rotation.x = -Math.PI / 2;
 scene.add(ground);
 
-// Realistik g'isht / beton CanvasTexture
 function makeWallTexture(baseHex) {
   const c = document.createElement('canvas');
   c.width = 256; c.height = 256;
@@ -65,7 +56,6 @@ function makeWallTexture(baseHex) {
   return tex;
 }
 
-// 2D CAD chizma teksturasi (1-bosqich uchun)
 function makeBlueprintTexture(L, W, rooms) {
   const c = document.createElement('canvas');
   c.width = 512; c.height = 512;
@@ -145,121 +135,117 @@ function addStairs(parent, x, y0, z, H, mat) {
 }
 
 function buildScene() {
-  const floors = syncFloorsDropdown();
-  const rooms = parseInt(el('rooms').value) || 6;
-  const L = Math.max(8, parseFloat(el('len').value) || 18);
-  const W = Math.max(6, parseFloat(el('wid').value) || 12);
-  const H = Math.max(2.7, parseFloat(el('hei').value) || 3.5);
-  const yardD = Math.max(2, parseFloat(el('yardDepth').value) || 8);
-  const thickG = parseFloat(el('thick').value) || 1.5;
-  const waste = 1 + (Math.max(0, parseFloat(el('waste').value) || 0) / 100);
+  try {
+    const floors = syncFloorsDropdown();
+    const rooms = parseInt(el('rooms').value) || 6;
+    const L = Math.max(8, parseFloat(el('len').value) || 18);
+    const W = Math.max(6, parseFloat(el('wid').value) || 12);
+    const H = Math.max(2.7, parseFloat(el('hei').value) || 3.5);
+    const yardD = Math.max(2, parseFloat(el('yardDepth').value) || 8);
+    const thickG = parseFloat(el('thick').value) || 1.5;
+    const waste = 1 + (Math.max(0, parseFloat(el('waste').value) || 0) / 100);
 
-  [gBlueprint, gColumns, gSlabs, gWalls, gDetails].forEach(g => g.clear());
+    [gBlueprint, gColumns, gSlabs, gWalls, gDetails].forEach(g => g.clear());
 
-  const wallHex = el('wallColor').value;
-  const wallMat = new THREE.MeshStandardMaterial({
-    map: currentStage >= 5 ? makeWallTexture(wallHex) : null,
-    color: currentStage >= 5 ? 0xffffff : wallHex,
-    roughness: 0.72
-  });
-  const slabMat = new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.85 });
-  const colMat = new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.5 });
-  const trimMat = new THREE.MeshStandardMaterial({ color: el('trimColor').value, roughness: 0.4 });
-  const roofMat = new THREE.MeshStandardMaterial({ color: el('roofColor').value, roughness: 0.5 });
-  const glassMat = new THREE.MeshStandardMaterial({
-    color: isEvening && currentStage >= 5 ? 0xfbbf24 : 0x1e293b,
-    emissive: isEvening && currentStage >= 5 ? 0xd97706 : 0x000000,
-    emissiveIntensity: isEvening && currentStage >= 5 ? 0.75 : 0
-  });
-  const wallT = thickG === 0.5 ? 0.15 : thickG === 1 ? 0.25 : 0.38;
-  const z0 = -yardD / 2;
+    const wallHex = el('wallColor').value;
+    const wallMat = new THREE.MeshStandardMaterial({
+      map: currentStage >= 5 ? makeWallTexture(wallHex) : null,
+      color: currentStage >= 5 ? 0xffffff : wallHex,
+      roughness: 0.72
+    });
+    const slabMat = new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.85 });
+    const colMat = new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.5 });
+    const trimMat = new THREE.MeshStandardMaterial({ color: el('trimColor').value, roughness: 0.4 });
+    const roofMat = new THREE.MeshStandardMaterial({ color: el('roofColor').value, roughness: 0.5 });
+    const glassMat = new THREE.MeshStandardMaterial({
+      color: isEvening && currentStage >= 5 ? 0xfbbf24 : 0x1e293b,
+      emissive: isEvening && currentStage >= 5 ? 0xd97706 : 0x000000,
+      emissiveIntensity: isEvening && currentStage >= 5 ? 0.75 : 0
+    });
+    const wallT = thickG === 0.5 ? 0.15 : thickG === 1 ? 0.25 : 0.38;
+    const z0 = -yardD / 2;
 
-  // 1-bosqich: 2D CAD chizma
-  const bp = new THREE.Mesh(
-    new THREE.PlaneGeometry(L + 1.5, W + 1.5),
-    new THREE.MeshBasicMaterial({ map: makeBlueprintTexture(L, W, rooms) })
-  );
-  bp.rotation.x = -Math.PI / 2;
-  bp.position.set(0, 0.04, z0);
-  gBlueprint.add(bp);
+    const bp = new THREE.Mesh(
+      new THREE.PlaneGeometry(L + 1.5, W + 1.5),
+      new THREE.MeshBasicMaterial({ map: makeBlueprintTexture(L, W, rooms) })
+    );
+    bp.rotation.x = -Math.PI / 2;
+    bp.position.set(0, 0.04, z0);
+    gBlueprint.add(bp);
 
-  // 2–4 bosqichlar
-  for (let f = 0; f < floors; f++) {
-    const y0 = f * H;
+    for (let f = 0; f < floors; f++) {
+      const y0 = f * H;
 
-    // 2. Ustunlar (karkas)
-    [-L / 2, 0, L / 2].forEach(cx => {
-      [z0 - W / 2, z0 + W / 2].forEach(cz => {
-        const col = new THREE.Mesh(new THREE.BoxGeometry(0.45, H, 0.45), colMat);
-        col.position.set(cx, y0 + H / 2, cz);
-        gColumns.add(col);
+      [-L / 2, 0, L / 2].forEach(cx => {
+        [z0 - W / 2, z0 + W / 2].forEach(cz => {
+          const col = new THREE.Mesh(new THREE.BoxGeometry(0.45, H, 0.45), colMat);
+          col.position.set(cx, y0 + H / 2, cz);
+          gColumns.add(col);
+        });
       });
+
+      const slab = new THREE.Mesh(new THREE.BoxGeometry(L + 0.3, 0.26, W + 0.3), slabMat);
+      slab.position.set(0, y0 + 0.13, z0);
+      gSlabs.add(slab);
+      if (f < floors - 1) addStairs(gSlabs, L * 0.24, y0 + 0.26, z0 + 1.8, H, trimMat);
+
+      const backW = new THREE.Mesh(new THREE.BoxGeometry(L, H, wallT), wallMat);
+      backW.position.set(0, y0 + H / 2, z0 - W / 2);
+      const leftW = new THREE.Mesh(new THREE.BoxGeometry(wallT, H, W), wallMat);
+      leftW.position.set(-L / 2, y0 + H / 2, z0);
+      const rightW = new THREE.Mesh(new THREE.BoxGeometry(wallT, H, W), wallMat);
+      rightW.position.set(L / 2, y0 + H / 2, z0);
+      const doorGap = 2.6;
+      const seg = (L - doorGap) / 2;
+      const fL = new THREE.Mesh(new THREE.BoxGeometry(seg, H, wallT), wallMat);
+      fL.position.set(-(doorGap / 2 + seg / 2), y0 + H / 2, z0 + W / 2);
+      const fR = new THREE.Mesh(new THREE.BoxGeometry(seg, H, wallT), wallMat);
+      fR.position.set(doorGap / 2 + seg / 2, y0 + H / 2, z0 + W / 2);
+      gWalls.add(backW, leftW, rightW, fL, fR);
+
+      [-L * 0.28, L * 0.28].forEach(wx => {
+        const frame = new THREE.Mesh(new THREE.BoxGeometry(3.2, 2.2, 0.2), trimMat);
+        frame.position.set(wx, y0 + 1.9, z0 + W / 2 + 0.1);
+        const pane = new THREE.Mesh(new THREE.BoxGeometry(2.9, 1.9, 0.22), glassMat);
+        pane.position.set(wx, y0 + 1.9, z0 + W / 2 + 0.11);
+        gWalls.add(frame, pane);
+      });
+    }
+
+    const topY = floors * H;
+    const roof = new THREE.Mesh(new THREE.ConeGeometry(Math.max(L, W) * 0.72, 3.2, 4), roofMat);
+    roof.rotation.y = Math.PI / 4;
+    roof.position.set(0, topY + 1.6, z0);
+    gDetails.add(roof);
+
+    [-L / 2 - 3.5, L / 2 + 3.5].forEach(tx => {
+      const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.25, 0.35, 2.2), new THREE.MeshStandardMaterial({ color: 0x5c3a21 }));
+      trunk.position.set(tx, 1.1, z0 + 2);
+      const crown = new THREE.Mesh(new THREE.ConeGeometry(1.8, 4.2, 8), new THREE.MeshStandardMaterial({ color: 0x166534 }));
+      crown.position.set(tx, 3.8, z0 + 2);
+      gDetails.add(trunk, crown);
     });
 
-    // 3. Plita va zina
-    const slab = new THREE.Mesh(new THREE.BoxGeometry(L + 0.3, 0.26, W + 0.3), slabMat);
-    slab.position.set(0, y0 + 0.13, z0);
-    gSlabs.add(slab);
-    if (f < floors - 1) addStairs(gSlabs, L * 0.24, y0 + 0.26, z0 + 1.8, H, trimMat);
+    updateStageVisibility();
 
-    // 4. Devor va oynalar
-    const backW = new THREE.Mesh(new THREE.BoxGeometry(L, H, wallT), wallMat);
-    backW.position.set(0, y0 + H / 2, z0 - W / 2);
-    const leftW = new THREE.Mesh(new THREE.BoxGeometry(wallT, H, W), wallMat);
-    leftW.position.set(-L / 2, y0 + H / 2, z0);
-    const rightW = new THREE.Mesh(new THREE.BoxGeometry(wallT, H, W), wallMat);
-    rightW.position.set(L / 2, y0 + H / 2, z0);
-    const doorGap = 2.6;
-    const seg = (L - doorGap) / 2;
-    const fL = new THREE.Mesh(new THREE.BoxGeometry(seg, H, wallT), wallMat);
-    fL.position.set(-(doorGap / 2 + seg / 2), y0 + H / 2, z0 + W / 2);
-    const fR = new THREE.Mesh(new THREE.BoxGeometry(seg, H, wallT), wallMat);
-    fR.position.set(doorGap / 2 + seg / 2, y0 + H / 2, z0 + W / 2);
-    gWalls.add(backW, leftW, rightW, fL, fR);
+    const perim = 2 * (L + W);
+    const innerArea = (rooms - 1) * (W * 0.6) * H * floors;
+    const totalArea = perim * H * floors + innerArea;
+    const coeff = thickG === 0.5 ? 51 : thickG === 1 ? 102 : 153;
+    const bricks = Math.ceil(totalArea * coeff * waste);
+    const mortarM3 = totalArea * wallT * 0.24;
+    const cementBags = Math.ceil((mortarM3 * 320) / 50);
+    const sandM3 = Number((mortarM3 * 1.1).toFixed(2));
+    const totalCost = Math.round(bricks * PRICES.brick + cementBags * PRICES.cement + sandM3 * PRICES.sand);
 
-    [-L * 0.28, L * 0.28].forEach(wx => {
-      const frame = new THREE.Mesh(new THREE.BoxGeometry(3.2, 2.2, 0.2), trimMat);
-      frame.position.set(wx, y0 + 1.9, z0 + W / 2 + 0.1);
-      const pane = new THREE.Mesh(new THREE.BoxGeometry(2.9, 1.9, 0.22), glassMat);
-      pane.position.set(wx, y0 + 1.9, z0 + W / 2 + 0.11);
-      gWalls.add(frame, pane);
-    });
+    el('stArea').textContent = `${totalArea.toFixed(1)} m²`;
+    el('stBrick').textContent = `${bricks.toLocaleString()} dona`;
+    el('stCement').textContent = `${cementBags} qop`;
+    el('stSand').textContent = `${sandM3} m³`;
+    el('stTotal').textContent = `${totalCost.toLocaleString()} so‘m`;
+  } catch (err) {
+    console.error('buildScene xatosi:', err);
   }
-
-  // 5. Tom va fasad detallari (Render bosqichi)
-  const topY = floors * H;
-  const roof = new THREE.Mesh(new THREE.ConeGeometry(Math.max(L, W) * 0.72, 3.2, 4), roofMat);
-  roof.rotation.y = Math.PI / 4;
-  roof.position.set(0, topY + 1.6, z0);
-  gDetails.add(roof);
-
-  // Daraxtlar (dekor)
-  [-L / 2 - 3.5, L / 2 + 3.5].forEach(tx => {
-    const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.25, 0.35, 2.2), new THREE.MeshStandardMaterial({ color: 0x5c3a21 }));
-    trunk.position.set(tx, 1.1, z0 + 2);
-    const crown = new THREE.Mesh(new THREE.ConeGeometry(1.8, 4.2, 8), new THREE.MeshStandardMaterial({ color: 0x166534 }));
-    crown.position.set(tx, 3.8, z0 + 2);
-    gDetails.add(trunk, crown);
-  });
-
-  updateStageVisibility();
-
-  // Smeta
-  const perim = 2 * (L + W);
-  const innerArea = (rooms - 1) * (W * 0.6) * H * floors;
-  const totalArea = perim * H * floors + innerArea;
-  const coeff = thickG === 0.5 ? 51 : thickG === 1 ? 102 : 153;
-  const bricks = Math.ceil(totalArea * coeff * waste);
-  const mortarM3 = totalArea * wallT * 0.24;
-  const cementBags = Math.ceil((mortarM3 * 320) / 50);
-  const sandM3 = Number((mortarM3 * 1.1).toFixed(2));
-  const totalCost = Math.round(bricks * PRICES.brick + cementBags * PRICES.cement + sandM3 * PRICES.sand);
-
-  el('stArea').textContent = `${totalArea.toFixed(1)} m²`;
-  el('stBrick').textContent = `${bricks.toLocaleString()} dona`;
-  el('stCement').textContent = `${cementBags} qop`;
-  el('stSand').textContent = `${sandM3} m³`;
-  el('stTotal').textContent = `${totalCost.toLocaleString()} so‘m`;
 }
 
 function updateStageVisibility() {
@@ -287,6 +273,7 @@ function startBuildAnimation() {
   }, 1100);
 }
 
+window.addEventListener('apex-role-selected', startBuildAnimation);
 el('btnBuildAnim').onclick = startBuildAnimation;
 el('stageRange').oninput = e => {
   if (animTimer) clearInterval(animTimer);
