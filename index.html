@@ -3,26 +3,25 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>APEX BIM — 3D Uy & Smeta</title>
+  <title>APEX BIM — 3D Uy va Smeta</title>
   <link rel="stylesheet" href="./style.css" />
 </head>
 <body>
-  <!-- Rol tanlash oynasi 🎭 -->
   <div id="roleModal" class="modal-backdrop">
     <div class="modal-card">
       <div class="modal-badge">🏛️ APEX BIM</div>
-      <h2>Kim bo‘lib kirasiz?</h2>
-      <p>Usta uchun keng smeta, oddiy odam uchun sodda 3D ko‘rinish va hisob.</p>
+      <h2>Kim bo‘lib kirasiz? 🎭</h2>
+      <p>Usta uchun batafsil smeta, oddiy odam uchun sodda 3D ko‘rinish.</p>
       <div class="role-grid">
         <button id="chooseMaster" class="role-btn">
           <span class="role-ico">👷</span>
           <strong>Ustamiz</strong>
-          <small>Devor, qorishma, zaxira, tafsilot</small>
+          <small>Devor, zaxira %, yuzalar, narx</small>
         </button>
         <button id="chooseUser" class="role-btn">
           <span class="role-ico">🧑</span>
           <strong>Oddiy odam</strong>
-          <small>O‘lcham, rang, 3D rasm, jami narx</small>
+          <small>O‘lcham, rang, 3D rasm, jami</small>
         </button>
       </div>
     </div>
@@ -30,28 +29,29 @@
 
   <header class="topbar">
     <div class="brand">
-      <div class="brand-badge">🏛️</div>
+      <div class="brand-badge">3D</div>
       <div>
         <div class="brand-title">APEX BIM 3D</div>
-        <div class="brand-sub" id="roleBadge">Rol tanlanmagan</div>
+        <div class="brand-sub" id="roleBadge">Rejim tanlanmagan</div>
       </div>
     </div>
     <div class="top-actions">
       <button class="pill-btn active" id="btnOrbit">🛰️ Tashqarida</button>
       <button class="pill-btn" id="btnWalk">🚶 Ichkarida</button>
-      <button class="pill-btn" id="btnShot">📸 3D Rasm</button>
+      <button class="pill-btn" id="btnTime">🌙 Kechki yorug‘lik</button>
+      <button class="pill-btn" id="btnShot">📸 PNG Rasm</button>
       <button class="pill-btn" id="togglePanel">⚙️ Panel</button>
     </div>
   </header>
 
   <aside id="panel">
-    <div class="sec-title">🏗️ Obyekt turi & Xonalar</div>
+    <div class="sec-title">🏗️ Obyekt va Xonalar</div>
     <div class="grid-2 mb-8">
       <div>
         <label>Turi</label>
         <select id="bType">
           <option value="house" selected>🏡 Hovli uy</option>
-          <option value="dom">🏢 Dom (Ko‘p qavat)</option>
+          <option value="dom">🏢 Dom (Ko‘p qavatli)</option>
         </select>
       </div>
       <div>
@@ -59,30 +59,29 @@
         <select id="rooms">
           <option value="2">2 xona</option>
           <option value="3">3 xona</option>
-          <option value="4" selected>4 xona</option>
-          <option value="5">5 xona</option>
+          <option value="4">4 xona</option>
           <option value="6">6 xona</option>
-          <option value="8">8 xona</option>
+          <option value="8" selected>8 xona</option>
         </select>
       </div>
     </div>
 
     <div class="grid-3 mb-8">
-      <div><label>Uzunlik (m)</label><input id="len" type="number" value="16" min="6" max="45" step="0.5" /></div>
-      <div><label>Eni (m)</label><input id="wid" type="number" value="10" min="5" max="30" step="0.5" /></div>
-      <div><label>Bo‘yi (m)</label><input id="hei" type="number" value="3.4" min="2.6" max="5" step="0.1" /></div>
+      <div><label>Uzunlik (m)</label><input id="len" type="number" value="20" min="8" max="45" step="0.5" /></div>
+      <div><label>Eni (m)</label><input id="wid" type="number" value="12" min="6" max="30" step="0.5" /></div>
+      <div><label>Bo‘yi (m)</label><input id="hei" type="number" value="3.5" min="2.7" max="5" step="0.1" /></div>
     </div>
 
     <div class="grid-2 mb-8">
-      <div><label>Qavatlar (1–12)</label><input id="floors" type="number" value="1" min="1" max="12" step="1" /></div>
-      <div><label>Hovli / Ag‘rat (m²)</label><input id="yard" type="number" value="60" min="0" max="2000" step="5" /></div>
+      <div><label>Qavat (1–12)</label><input id="floors" type="number" value="1" min="1" max="12" step="1" /></div>
+      <div><label>Hovli chuqurligi (m)</label><input id="yardDepth" type="number" value="10" min="2" max="30" step="1" /></div>
     </div>
 
-    <div class="sec-title">🎨 Ranglar (rasmdagidek)</div>
+    <div class="sec-title">🎨 Ranglar</div>
     <div class="grid-3">
-      <div><label>Fasad</label><input id="wallColor" type="color" value="#f3f4f6" /></div>
-      <div><label>Tom</label><input id="roofColor" type="color" value="#1e3a8a" /></div>
-      <div><label>Divan</label><input id="sofaColor" type="color" value="#e2e8f0" /></div>
+      <div><label>Fasad</label><input id="wallColor" type="color" value="#efe6d8" /></div>
+      <div><label>Tom</label><input id="roofColor" type="color" value="#3b2f2f" /></div>
+      <div><label>Mebel</label><input id="sofaColor" type="color" value="#d6cbbd" /></div>
     </div>
 
     <div class="master-only">
@@ -103,25 +102,25 @@
     <div class="sec-title">🪜 Qavatga kirish</div>
     <div class="grid-2 mb-8">
       <select id="activeFloor"></select>
-      <button class="btn" id="tpInside">🚶 Shu qavatga kir</button>
+      <button class="btn" id="tpInside">🚪 Shu qavatga kir</button>
     </div>
 
     <div class="smeta-box">
-      <div class="sec-title mt-0">📊 Hisob-kitob</div>
+      <div class="sec-title mt-0">📊 Smeta hisob-kitobi</div>
       <div class="stat-row"><span>🧱 G‘isht</span><span class="stat-val" id="stBrick">0 dona</span></div>
-      <div class="stat-row"><span>🪨 Sement (50kg)</span><span class="stat-val" id="stCement">0 qop</span></div>
+      <div class="stat-row"><span>🪨 Sement (50 kg)</span><span class="stat-val" id="stCement">0 qop</span></div>
       <div class="stat-row"><span>🏖️ Qum</span><span class="stat-val" id="stSand">0 m³</span></div>
       <div class="stat-row master-only"><span>📐 Devor yuzasi</span><span class="stat-val" id="stArea">0 m²</span></div>
-      <div class="stat-row master-only"><span>🌿 Hovli/Ag‘rat</span><span class="stat-val" id="stYard">0 m²</span></div>
+      <div class="stat-row master-only"><span>🌿 Hovli yuzasi</span><span class="stat-val" id="stYard">0 m²</span></div>
       <div class="total-box">
-        <span>💵 Jami xarajat</span>
+        <span>💵 Taxminiy jami</span>
         <span class="total-price" id="stTotal">0 so‘m</span>
       </div>
     </div>
   </aside>
 
   <div id="joyWrap"><div id="joyKnob"></div></div>
-  <div id="hint">🖱️ Tashqarida: aylantirish | 🚶 Ichkarida: WASD / Joystick + qarash</div>
+  <div id="hint">🖱️ Tashqarida: aylantir/yaqinlashtir | 🚶 Ichkarida: WASD / Joystick + qara</div>
 
   <script type="module" src="./app.js"></script>
 </body>
