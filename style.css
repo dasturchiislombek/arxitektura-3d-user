@@ -1,6 +1,6 @@
 :root {
   --bg: #070b14;
-  --card: rgba(15, 23, 42, 0.82);
+  --card: rgba(15, 23, 42, 0.84);
   --border: rgba(148, 163, 184, 0.22);
   --text: #f8fafc;
   --muted: #94a3b8;
@@ -18,11 +18,10 @@ body {
 .mb-8 { margin-bottom: 8px; }
 .mt-0 { margin-top: 0; }
 
-/* Rol modal */
 .modal-backdrop {
   position: fixed; inset: 0; z-index: 100;
   display: grid; place-items: center; padding: 16px;
-  background: rgba(2, 6, 23, 0.85); backdrop-filter: blur(12px);
+  background: rgba(2, 6, 23, 0.86); backdrop-filter: blur(12px);
 }
 .modal-card {
   width: min(520px, 100%); padding: 24px; border-radius: 22px;
@@ -37,11 +36,11 @@ body {
 .role-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
 .role-btn {
   padding: 18px 14px; border-radius: 16px; border: 1px solid var(--border);
-  background: rgba(30, 41, 59, 0.75); color: var(--text); cursor: pointer;
+  background: rgba(30, 41, 59, 0.78); color: var(--text); cursor: pointer;
   display: flex; flex-direction: column; align-items: center; gap: 6px;
 }
 .role-btn:hover { border-color: #60a5fa; transform: translateY(-2px); }
-.role-ico { font-size: 28px; }
+.role-ico { font-size: 26px; }
 .role-btn small { color: var(--muted); font-size: 11px; }
 
 .topbar {
@@ -56,7 +55,7 @@ body {
 }
 .brand-badge {
   width: 32px; height: 32px; border-radius: 10px; display: grid; place-items: center;
-  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  background: linear-gradient(135deg, var(--accent), var(--accent2)); font-weight: 800; font-size: 12px;
 }
 .brand-title { font-weight: 700; font-size: 13px; }
 .brand-sub { font-size: 11px; color: var(--muted); }
