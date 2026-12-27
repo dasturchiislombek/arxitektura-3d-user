@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>APEX BIM — Ichki Dizayn, Podyezd va Zina</title>
+  <title>APEX BIM — 3D Uy, Tomlar, 3D Reja va 2D Chizma</title>
   <link rel="stylesheet" href="./style.css" />
 </head>
 <body>
@@ -11,7 +11,7 @@
     <div class="modal-card">
       <div class="modal-badge">APEX BIM STUDIO</div>
       <h2>Kim bo‘lib kirasiz?</h2>
-      <p>Ma’lumotni kiriting, podyezd va xonalar ichki dizayni bilan 3D ko‘ring.</p>
+      <p>Tom shaklini, xonalar va hovlini tanlang — 3D uy hamda 2D chizma tayyor bo‘ladi.</p>
       <div class="role-grid">
         <button id="chooseMaster" class="role-btn" type="button">
           <span class="role-ico">U</span>
@@ -21,7 +21,7 @@
         <button id="chooseUser" class="role-btn" type="button">
           <span class="role-ico">O</span>
           <strong>Oddiy odam</strong>
-          <small>O‘lcham, rang, 3D animatsiya</small>
+          <small>Tomlar, hovli, 3D reja, 2D chizma</small>
         </button>
       </div>
     </div>
@@ -36,9 +36,10 @@
       </div>
     </div>
     <div class="top-actions">
-      <button class="pill-btn active" id="btnOrbit" type="button">3D Fasad</button>
+      <button class="pill-btn active" id="btnOrbit" type="button">Butun bino</button>
+      <button class="pill-btn" id="btnCutaway" type="button">3D Reja (Kesim)</button>
       <button class="pill-btn" id="btnWalk" type="button">Ichkarida</button>
-      <button class="pill-btn" id="btnStairsUp" type="button">Zinadan 1-qavat</button>
+      <button class="pill-btn" id="btnPlan2D" type="button">2D Chizma</button>
       <button class="pill-btn" id="btnTime" type="button">Kunduzgi</button>
       <button class="pill-btn" id="btnShot" type="button">PNG</button>
       <button class="pill-btn" id="togglePanel" type="button">Panel</button>
@@ -46,7 +47,7 @@
   </header>
 
   <aside id="panel">
-    <div class="sec-title">Bino o‘lchamlari</div>
+    <div class="sec-title">Bino va Tom shakli</div>
     <div class="grid-2 mb-8">
       <div>
         <label>Turi</label>
@@ -56,12 +57,31 @@
         </select>
       </div>
       <div>
+        <label>Tom shakli</label>
+        <select id="roofType">
+          <option value="hip" selected>4 qirrali (Klassik)</option>
+          <option value="dome">Dumaloq (Gumbaz)</option>
+          <option value="gable">2 qiyalikli (Fronton)</option>
+          <option value="flat">Tekis (Parapet)</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="grid-2 mb-8">
+      <div>
         <label>Xonalar soni</label>
         <select id="rooms">
           <option value="3">3 xona</option>
           <option value="4" selected>4 xona</option>
           <option value="6">6 xona</option>
           <option value="8">8 xona</option>
+        </select>
+      </div>
+      <div>
+        <label>Hovlida basseyn</label>
+        <select id="hasPool">
+          <option value="yes" selected>Bor</option>
+          <option value="no">Yo‘q</option>
         </select>
       </div>
     </div>
@@ -73,14 +93,14 @@
     </div>
 
     <div class="grid-2 mb-8">
-      <div><label>Qavat (1–12)</label><input id="floors" type="number" value="2" min="1" max="12" step="1" /></div>
-      <div><label>Hovli (m)</label><input id="yardDepth" type="number" value="8" min="2" max="25" step="1" /></div>
+      <div><label>Qavat (1–12)</label><input id="floors" type="number" value="1" min="1" max="12" step="1" /></div>
+      <div><label>Hovli (m)</label><input id="yardDepth" type="number" value="10" min="2" max="25" step="1" /></div>
     </div>
 
     <div class="sec-title">Ranglar</div>
     <div class="grid-3 mb-8">
       <div><label>Fasad</label><input id="wallColor" type="color" value="#e8dfd1" /></div>
-      <div><label>Tom</label><input id="roofColor" type="color" value="#2f3640" /></div>
+      <div><label>Tom</label><input id="roofColor" type="color" value="#374151" /></div>
       <div><label>Rom / Zina</label><input id="trimColor" type="color" value="#1e293b" /></div>
     </div>
 
@@ -119,6 +139,15 @@
       </div>
     </div>
   </aside>
+
+  <!-- 2D Chizma (Floor Plan) oynasi -->
+  <div id="plan2DCard" class="plan-card" style="display:none;">
+    <div class="plan-head">
+      <span>2D Chizma (Reja)</span>
+      <button id="closePlan2D" type="button" class="mini-close">Yopish</button>
+    </div>
+    <canvas id="planCanvas" width="460" height="320"></canvas>
+  </div>
 
   <div class="stage-bar">
     <div class="stage-steps">
