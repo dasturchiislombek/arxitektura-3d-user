@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>APEX BIM — 3D Uy, Tomlar, 3D Reja va 2D Chizma</title>
+  <title>APEX BIM — 3D Uy, Garaj, Oynalar va 2D Chizma</title>
   <link rel="stylesheet" href="./style.css" />
 </head>
 <body>
@@ -11,7 +11,7 @@
     <div class="modal-card">
       <div class="modal-badge">APEX BIM STUDIO</div>
       <h2>Kim bo‘lib kirasiz?</h2>
-      <p>Tom shaklini, xonalar va hovlini tanlang — 3D uy hamda 2D chizma tayyor bo‘ladi.</p>
+      <p>Tom, garaj, oyna shakli va ranglarini tanlang — 3D uy hamda 2D chizma tayyor bo‘ladi.</p>
       <div class="role-grid">
         <button id="chooseMaster" class="role-btn" type="button">
           <span class="role-ico">U</span>
@@ -21,7 +21,7 @@
         <button id="chooseUser" class="role-btn" type="button">
           <span class="role-ico">O</span>
           <strong>Oddiy odam</strong>
-          <small>Tomlar, hovli, 3D reja, 2D chizma</small>
+          <small>Garaj, oynalar, 3D reja, 2D chizma</small>
         </button>
       </div>
     </div>
@@ -40,7 +40,7 @@
       <button class="pill-btn" id="btnCutaway" type="button">3D Reja (Kesim)</button>
       <button class="pill-btn" id="btnWalk" type="button">Ichkarida</button>
       <button class="pill-btn" id="btnPlan2D" type="button">2D Chizma</button>
-      <button class="pill-btn" id="btnTime" type="button">Kunduzgi</button>
+      <button class="pill-btn" id="btnTime" type="button">Kechki</button>
       <button class="pill-btn" id="btnShot" type="button">PNG</button>
       <button class="pill-btn" id="togglePanel" type="button">Panel</button>
     </div>
@@ -86,6 +86,26 @@
       </div>
     </div>
 
+    <div class="sec-title">Garaj va Oynalar</div>
+    <div class="grid-2 mb-8">
+      <div>
+        <label>Garaj</label>
+        <select id="hasGarage">
+          <option value="yes" selected>Bor (Mashina bilan)</option>
+          <option value="no">Yo‘q</option>
+        </select>
+      </div>
+      <div>
+        <label>Oyna shakli</label>
+        <select id="winShape">
+          <option value="rect" selected>To‘rtburchak</option>
+          <option value="arch">Arka (Yarim doira)</option>
+          <option value="round">Dumaloq</option>
+          <option value="wide">Panoramali (Vitraj)</option>
+        </select>
+      </div>
+    </div>
+
     <div class="grid-3 mb-8">
       <div><label>Uzunlik (m)</label><input id="len" type="number" value="18" min="8" max="45" step="0.5" /></div>
       <div><label>Eni (m)</label><input id="wid" type="number" value="12" min="6" max="30" step="0.5" /></div>
@@ -98,10 +118,11 @@
     </div>
 
     <div class="sec-title">Ranglar</div>
-    <div class="grid-3 mb-8">
+    <div class="grid-2 mb-8">
       <div><label>Fasad</label><input id="wallColor" type="color" value="#e8dfd1" /></div>
       <div><label>Tom</label><input id="roofColor" type="color" value="#374151" /></div>
       <div><label>Rom / Zina</label><input id="trimColor" type="color" value="#1e293b" /></div>
+      <div><label>Oyna rangi</label><input id="winColor" type="color" value="#38bdf8" /></div>
     </div>
 
     <div class="master-only">
@@ -178,17 +199,6 @@
       window.__enterRole('user');
     });
   </script>
-  <script type="module">
-    async function boot() {
-      try {
-        await import('./app.js');
-      } catch (e) {
-        console.error(e);
-        var sub = document.getElementById('stageLabel');
-        if (sub) sub.textContent = 'Xato: ' + (e && e.message ? e.message : 'app.js yuklanmadi');
-      }
-    }
-    boot();
-  </script>
+  <script type="module" src="./app.js"></script>
 </body>
 </html>
